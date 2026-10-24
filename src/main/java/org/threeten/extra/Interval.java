@@ -156,7 +156,7 @@ public final class Interval
      * Obtains an instance of {@code Interval} with the specified start instant and unbounded end.
      *
      * @param startInclusive the start instant, inclusive, not null
-     * @return a new {@code Instant} with the specified start instant.
+     * @return a new {@code Interval} with the specified start instant, not null
      */
     public static Interval startingAt(Instant startInclusive) {
         Objects.requireNonNull(startInclusive, "startInclusive");
@@ -167,7 +167,7 @@ public final class Interval
      * Obtains an instance of {@code Interval} with unbounded start and the specified end instant.
      *
      * @param endExclusive the end instant, exclusive, not null
-     * @return a new {@code Instant} with the specified end instant.
+     * @return a new {@code Interval} with the specified end instant, not null
      */
     public static Interval endingAt(Instant endExclusive) {
         Objects.requireNonNull(endExclusive, "endExclusive");
@@ -181,9 +181,9 @@ public final class Interval
      * <p>
      * The string must consist of one of the following four formats:
      * <ul>
-     * <li>a representations of an {@link OffsetDateTime}, followed by a forward slash,
-     *  followed by a representation of a {@link OffsetDateTime}
-     * <li>a representations of an {@link OffsetDateTime}, followed by a forward slash,
+     * <li>a representation of an {@link OffsetDateTime}, followed by a forward slash,
+     *  followed by a representation of an {@link OffsetDateTime}
+     * <li>a representation of an {@link OffsetDateTime}, followed by a forward slash,
      *  followed by a representation of a {@link LocalDateTime}, where the end offset is implied.
      * <li>a representation of an {@link OffsetDateTime}, followed by a forward slash,
      *  followed by a representation of a {@link PeriodDuration}
@@ -319,8 +319,8 @@ public final class Interval
     /**
      * Gets the start of this time interval, inclusive.
      * <p>
-     * This will return {@link Instant#MIN} if the range is unbounded at the start.
-     * In this case, the range includes all dates into the far-past.
+     * This will return {@link Instant#MIN} if the interval is unbounded at the start.
+     * In this case, the interval includes all instants into the far-past.
      *
      * @return the start of the time interval
      */
@@ -331,8 +331,8 @@ public final class Interval
     /**
      * Gets the end of this time interval, exclusive.
      * <p>
-     * This will return {@link Instant#MAX} if the range is unbounded at the end.
-     * In this case, the range includes all dates into the far-future.
+     * This will return {@link Instant#MAX} if the interval is unbounded at the end.
+     * In this case, the interval includes all instants into the far-future.
      *
      * @return the end of the time interval, exclusive
      */
@@ -342,9 +342,9 @@ public final class Interval
 
     //-----------------------------------------------------------------------
     /**
-     * Checks if the range is empty.
+     * Checks if the interval is empty.
      * <p>
-     * An empty range occurs when the start date equals the inclusive end date.
+     * An empty interval occurs when the start instant equals the end instant.
      *
      * @return true if the range is empty
      */
@@ -372,7 +372,7 @@ public final class Interval
 
     //-----------------------------------------------------------------------
     /**
-     * Returns a copy of this range with the specified start instant.
+     * Returns a copy of this interval with the specified start instant.
      *
      * @param start  the start instant for the new interval, not null
      * @return an interval with the end from this interval and the specified start
@@ -383,7 +383,7 @@ public final class Interval
     }
 
     /**
-     * Returns a copy of this range with the specified end instant.
+     * Returns a copy of this interval with the specified end instant.
      *
      * @param end  the end instant for the new interval, not null
      * @return an interval with the start from this interval and the specified end
@@ -533,7 +533,7 @@ public final class Interval
     /**
      * Checks if this interval is after the specified interval.
      * <p>
-     * The result is true if this interval starts after the end of the specified interval.
+     * The result is true if this interval starts at or after the end of the specified interval.
      * Since intervals do not include their end points, this will return true if the
      * two intervals abut.
      * An empty interval behaves as though it is an instant for comparison purposes.
@@ -548,7 +548,7 @@ public final class Interval
     /**
      * Checks if this interval is before the specified interval.
      * <p>
-     * The result is true if this interval ends before the start of the specified interval.
+     * The result is true if this interval ends at or before the start of the specified interval.
      * Since intervals do not include their end points, this will return true if the
      * two intervals abut.
      * An empty interval behaves as though it is an instant for comparison purposes.
@@ -562,7 +562,7 @@ public final class Interval
 
     //-------------------------------------------------------------------------
     /**
-     * Checks if this interval starts on or before the specified instant.
+     * Checks if this interval starts before the specified instant.
      * <p>
      * This method compares the start of the interval to the instant.
      * An interval with an unbounded start is considered to start at {@code Instant.MIN}.
@@ -590,7 +590,7 @@ public final class Interval
     }
 
     /**
-     * Checks if this interval starts on or after the specified instant.
+     * Checks if this interval starts after the specified instant.
      * <p>
      * This method compares the start of the interval to the instant.
      * An interval with an unbounded start is considered to start at {@code Instant.MIN}.
@@ -661,7 +661,7 @@ public final class Interval
     }
 
     /**
-     * Checks if this interval ends after the specified instant.
+     * Checks if this interval ends at or after the specified instant.
      * <p>
      * This method compares the end of the interval to the instant.
      * An interval with an unbounded end is considered to end after {@code Instant.MAX}.
@@ -774,12 +774,12 @@ public final class Interval
 
     //-----------------------------------------------------------------------
     /**
-     * Outputs this interval as a {@code String}, such as {@code 2007-12-03T10:15:30/2007-12-04T10:15:30}.
+     * Outputs this interval as a {@code String}, such as {@code 2007-12-03T10:15:30Z/2007-12-04T10:15:30Z}.
      * <p>
      * The output will be the ISO-8601 format formed by combining the
      * {@code toString()} methods of the two instants, separated by a forward slash.
      *
-     * @return a string representation of this instant, not null
+     * @return a string representation of this interval, not null
      */
     @Override
     @ToString

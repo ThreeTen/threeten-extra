@@ -145,7 +145,7 @@ public final class Seconds
 
     /**
      * Obtains a {@code Seconds} representing the number of seconds
-     * equivalent to a number of hours.
+     * equivalent to a number of minutes.
      * <p>
      * The resulting amount will be second-based, with the number of seconds
      * equal to the number of minutes multiplied by 60.
@@ -231,7 +231,7 @@ public final class Seconds
      *   "PT-2S"           -- Seconds.of(-2)
      *   "-PT2S"           -- Seconds.of(-2)
      *   "-PT-2S"          -- Seconds.of(2)
-     *   "PT3S"            -- Seconds.of(3 * 60)
+     *   "PT3S"            -- Seconds.of(3)
      *   "PT3H-2M7S"       -- Seconds.of(3 * 3600 - 2 * 60 + 7)
      *   "P2D"             -- Seconds.of(2 * 86400)
      *   "P2DT3H"          -- Seconds.of(2 * 86400 + 3 * 3600)
@@ -454,7 +454,7 @@ public final class Seconds
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param seconds  the amount of seconds to add, may be negative
+     * @param seconds  the amount of seconds to subtract, may be negative
      * @return a {@code Seconds} based on this instance with the requested amount subtracted, not null
      * @throws ArithmeticException if the result overflows an int
      */
@@ -510,22 +510,22 @@ public final class Seconds
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Seconds negated() {
         return multipliedBy(-1);
     }
 
     /**
-     * Returns a copy of this duration with a positive length.
+     * Returns a copy of this amount with a positive length.
      * <p>
-     * This method returns a positive duration by effectively removing the sign from any negative total length.
+     * This method returns a positive amount by effectively removing the sign from any negative total length.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
      * @return the absolute amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Seconds abs() {
         return seconds < 0 ? negated() : this;
@@ -627,7 +627,7 @@ public final class Seconds
     /**
      * Checks if this amount is equal to the specified {@code Seconds}.
      * <p>
-     * The comparison is based on the total length of the durations.
+     * The comparison is based on the total length of the amounts.
      *
      * @param otherAmount  the other amount, null returns false
      * @return true if the other amount is equal to this one

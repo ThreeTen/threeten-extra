@@ -289,10 +289,11 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
      *
      * @param chronology  the Accounting chronology to base the date on, not null
      * @param prolepticYear  the Accounting proleptic-year
+     * @param month  the Accounting month-of-year
+     * @param dayOfMonth  the Accounting day-of-month
      * @return the date in Accounting calendar system, not null
      * @throws DateTimeException if the value of any field is out of range,
-     *  or if the day-of-year is invalid for the month-year,
-     *  NullPointerException if an AccountingChronology was not provided
+     *  or if the day-of-month is invalid for the month-year
      */
     static AccountingDate create(AccountingChronology chronology, int prolepticYear, int month, int dayOfMonth) {
         Objects.requireNonNull(chronology, "A previously setup chronology is required.");

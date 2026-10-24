@@ -149,7 +149,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      */
     static final long DAYS_0000_TO_1970 = (DAYS_PER_CYCLE * 5L) - (30L * 365L + 7L);
     /**
-     * Range of year.
+     * Fields that are resolved separately from the inherited resolver.
      */
     private static final ChronoField[] WEEK_FIELDS = {
             ALIGNED_WEEK_OF_MONTH,

@@ -208,7 +208,7 @@ public final class OffsetDate
      * This creates an offset date with the four specified fields.
      * <p>
      * This method exists primarily for writing test cases.
-     * Non test-code will typically use other methods to create an offset time.
+     * Non test-code will typically use other methods to create an offset date.
      *
      * @param year  the year to represent, from MIN_YEAR to MAX_YEAR
      * @param month  the month-of-year to represent, from 1 (January) to 12 (December)
@@ -232,9 +232,9 @@ public final class OffsetDate
      * Finding the offset from UTC/Greenwich is simple as there is only one valid
      * offset for each instant.
      *
-     * @param instant  the instant to create the time from, not null
+     * @param instant  the instant to create the date from, not null
      * @param zone  the time-zone, which may be an offset, not null
-     * @return the offset time, not null
+     * @return the offset date, not null
      */
     public static OffsetDate ofInstant(Instant instant, ZoneId zone) {
         Objects.requireNonNull(instant, "instant");
@@ -335,6 +335,7 @@ public final class OffsetDate
      *
      * @param date  the date to create with, not null
      * @param offset  the zone offset to create with, not null
+     * @return the new or same date, not null
      */
     private OffsetDate with(LocalDate date, ZoneOffset offset) {
         if (this.date == date && this.offset.equals(offset)) {
@@ -661,7 +662,7 @@ public final class OffsetDate
      * The adjustment takes place using the specified adjuster strategy object.
      * Read the documentation of the adjuster to understand what adjustment will be made.
      * <p>
-     * A simple adjuster might simply set the one of the fields, such as the year field.
+     * A simple adjuster might simply set one of the fields, such as the year field.
      * A more complex adjuster might set the date to the last day of the month.
      * A selection of common adjustments is provided in {@link TemporalAdjusters}.
      * These include finding the "last day of the month" and "next Wednesday".
@@ -738,7 +739,7 @@ public final class OffsetDate
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.adjustInto(Temporal, long)}
      * passing {@code this} as the argument. In this case, the field determines
-     * whether and how to adjust the instant.
+     * whether and how to perform the adjustment.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
@@ -951,7 +952,7 @@ public final class OffsetDate
     /**
      * Returns a copy of this date with the specified amount subtracted.
      * <p>
-     * This returns am {@code OffsetDate} based on this one, with the specified amount subtracted.
+     * This returns an {@code OffsetDate} based on this one, with the specified amount subtracted.
      * The amount is typically {@link Period} but may be any other type implementing
      * the {@link TemporalAmount} interface.
      * <p>
@@ -1133,8 +1134,8 @@ public final class OffsetDate
      * <p>
      * The {@code Temporal} passed to this method is converted to a
      * {@code OffsetDate} using {@link #from(TemporalAccessor)}.
-     * If the offset differs between the two times, then the specified
-     * end time is normalized to have the same offset as this time.
+     * If the offset differs between the two dates, then the specified
+     * end date is normalized to have the same offset as this date.
      * <p>
      * The calculation returns a whole number, representing the number of
      * complete units between the two dates.
@@ -1163,9 +1164,9 @@ public final class OffsetDate
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param endExclusive  the end time, exclusive, which is converted to an {@code OffsetDate}, not null
+     * @param endExclusive  the end date, exclusive, which is converted to an {@code OffsetDate}, not null
      * @param unit  the unit to measure the amount in, not null
-     * @return the amount of time between this date and the end date
+     * @return the amount between this date and the end date in terms of the unit
      * @throws DateTimeException if the amount cannot be calculated, or the end
      *  temporal cannot be converted to an {@code OffsetDate}
      * @throws UnsupportedTemporalTypeException if the unit is not supported

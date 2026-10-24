@@ -136,7 +136,6 @@ public final class YearHalf
      * <p>
      * This will query the {@link java.time.Clock#systemDefaultZone() system clock} in the default
      * time-zone to obtain the current year-half.
-     * The zone and offset will be set based on the time-zone in the clock.
      * <p>
      * Using this method will prevent the ability to use an alternate clock for testing
      * because the clock is hard-coded.
@@ -589,7 +588,7 @@ public final class YearHalf
      * remainder. However, years divisible by 100, are not leap years,
      * except for years divisible by 400 which are.
      * <p>
-     * For example, 1904 is a leap year it is divisible by 4.
+     * For example, 1904 is a leap year because it is divisible by 4.
      * 1900 was not a leap year as it is divisible by 100, however 2000 was a
      * leap year as it is divisible by 400.
      * <p>
@@ -645,7 +644,7 @@ public final class YearHalf
      * The adjustment takes place using the specified adjuster strategy object.
      * Read the documentation of the adjuster to understand what adjustment will be made.
      * <p>
-     * A simple adjuster might simply set the one of the fields, such as the year field.
+     * A simple adjuster might simply set one of the fields, such as the year field.
      * A more complex adjuster might set the year-half to the next half that
      * Halley's comet will pass the Earth.
      * <p>
@@ -699,7 +698,7 @@ public final class YearHalf
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.adjustInto(Temporal, long)}
      * passing {@code this} as the argument. In this case, the field determines
-     * whether and how to adjust the instant.
+     * whether and how to perform the adjustment.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
@@ -793,8 +792,8 @@ public final class YearHalf
      * in terms of the unit added. If it is not possible to add the amount, because the
      * unit is not supported or for some other reason, an exception is thrown.
      * <p>
-     * If the field is a {@link ChronoUnit} then the addition is implemented here.
-     * The supported fields behave as follows:
+     * If the unit is a {@link ChronoUnit} then the addition is implemented here.
+     * The supported units behave as follows:
      * <ul>
      * <li>{@code HALF_YEARS} -
      *  Returns a {@code YearHalf} with the specified number of halves added.
@@ -1088,7 +1087,7 @@ public final class YearHalf
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param endExclusive  the end date, exclusive, which is converted to a {@code YearHalf}, not null
+     * @param endExclusive  the end year-half, exclusive, which is converted to a {@code YearHalf}, not null
      * @param unit  the unit to measure the amount in, not null
      * @return the amount of time between this year-half and the end year-half
      * @throws DateTimeException if the amount cannot be calculated, or the end
@@ -1192,7 +1191,7 @@ public final class YearHalf
      * <p>
      * This method can be used as part of a chain to produce a date:
      * <pre>
-     *  LocalDate date = year.atHalf(half).atEndOfHalf();
+     *  LocalDate date = yearHalf.atEndOfHalf();
      * </pre>
      *
      * @return the last valid date of this year-half, not null

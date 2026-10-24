@@ -419,7 +419,7 @@ public final class Minutes
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param minutes  the amount of minutes to add, may be negative
+     * @param minutes  the amount of minutes to subtract, may be negative
      * @return a {@code Minutes} based on this instance with the requested amount subtracted, not null
      * @throws ArithmeticException if the result overflows an int
      */
@@ -475,22 +475,22 @@ public final class Minutes
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Minutes negated() {
         return multipliedBy(-1);
     }
 
     /**
-     * Returns a copy of this duration with a positive length.
+     * Returns a copy of this amount with a positive length.
      * <p>
-     * This method returns a positive duration by effectively removing the sign from any negative total length.
+     * This method returns a positive amount by effectively removing the sign from any negative total length.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
      * @return the absolute amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Minutes abs() {
         return minutes < 0 ? negated() : this;
@@ -592,7 +592,7 @@ public final class Minutes
     /**
      * Checks if this amount is equal to the specified {@code Minutes}.
      * <p>
-     * The comparison is based on the total length of the durations.
+     * The comparison is based on the total length of the amounts.
      *
      * @param otherAmount  the other amount, null returns false
      * @return true if the other amount is equal to this one

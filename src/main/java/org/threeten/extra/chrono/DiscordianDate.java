@@ -327,7 +327,7 @@ public final class DiscordianDate
      * @param dayOfMonth  the Discordian day-of-month, from 1 to 73
      * @return the date in Discordian calendar system, not null
      * @throws DateTimeException if the value of any field is out of range,
-     *  or if the day-of-year is invalid for the month-year
+     *  or if the day-of-month is invalid for the month-year
      */
     static DiscordianDate create(int prolepticYear, int month, int dayOfMonth) {
         DiscordianChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);

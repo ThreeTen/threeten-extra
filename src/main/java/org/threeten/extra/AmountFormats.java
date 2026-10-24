@@ -268,7 +268,7 @@ public final class AmountFormats {
     /**
      * Formats a period and duration to a string in a localized word-based format.
      * <p>
-     * This returns a word-based format for the period.
+     * This returns a word-based format for the period and duration.
      * The words are configured in a resource bundle text file -
      * {@code org.threeten.extra.wordbased.properties} - with overrides per language.
      * <p>
@@ -392,7 +392,8 @@ public final class AmountFormats {
      * Note, the value "0" is specially supported as {@code Duration.ZERO}.
      *
      * @param durationText the formatted unit-based duration string.
-     * @return the {@code Duration} value represented by the string, if possible.
+     * @return the {@code Duration} value represented by the string, not null
+     * @throws DateTimeParseException if the text cannot be parsed
      */
     public static Duration parseUnitBasedDuration(CharSequence durationText) {
         Objects.requireNonNull(durationText, "durationText must not be null");

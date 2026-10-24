@@ -91,7 +91,6 @@ import java.util.Arrays;
  * More information is available on Wikipedia at
  * <a href='https://en.wikipedia.org/wiki/Symmetry010'>Symmetry010</a> or on the calendar's
  * <a href='https://individual.utoronto.ca/kalendis/classic.htm'>home page</a>.
- * <p>
  *
  * <h3>Implementation Requirements</h3>
  * This class is immutable and thread-safe.

@@ -205,7 +205,7 @@ public final class Weeks
      *
      * @param startDateInclusive  the start date, inclusive, not null
      * @param endDateExclusive  the end date, exclusive, not null
-     * @return the number of weeks between this date and the end date, not null
+     * @return the number of weeks between the start and end dates, not null
      */
     public static Weeks between(Temporal startDateInclusive, Temporal endDateExclusive) {
         return of(Math.toIntExact(WEEKS.between(startDateInclusive, endDateExclusive)));
@@ -357,7 +357,7 @@ public final class Weeks
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param weeks  the amount of weeks to add, may be negative
+     * @param weeks  the amount of weeks to subtract, may be negative
      * @return a {@code Weeks} based on this instance with the requested amount subtracted, not null
      * @throws ArithmeticException if the result overflows an int
      */
@@ -413,22 +413,22 @@ public final class Weeks
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Weeks negated() {
         return multipliedBy(-1);
     }
 
     /**
-     * Returns a copy of this duration with a positive length.
+     * Returns a copy of this amount with a positive length.
      * <p>
-     * This method returns a positive duration by effectively removing the sign from any negative total length.
+     * This method returns a positive amount by effectively removing the sign from any negative total length.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
      * @return the absolute amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Weeks abs() {
         return weeks < 0 ? negated() : this;
@@ -530,7 +530,7 @@ public final class Weeks
     /**
      * Checks if this amount is equal to the specified {@code Weeks}.
      * <p>
-     * The comparison is based on the total length of the durations.
+     * The comparison is based on the total length of the amounts.
      *
      * @param otherAmount  the other amount, null returns false
      * @return true if the other amount is equal to this one

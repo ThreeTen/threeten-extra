@@ -177,15 +177,15 @@ public final class PeriodDuration
      * extracts to a {@code PeriodDuration}.
      * <p>
      * The result is calculated by looping around each unit in the specified amount.
-     * Any amount that is zero is ignore.
+     * Any amount that is zero is ignored.
      * If a unit has an exact duration, it will be totalled using {@link Duration#plus(Duration)}.
      * If the unit is days or weeks, it will be totalled into the days part of the period.
      * If the unit is months or quarters, it will be totalled into the months part of the period.
      * If the unit is years, decades, centuries or millennia, it will be totalled into the years part of the period.
      *
      * @param amount  the temporal amount to convert, not null
-     * @return the equivalent duration, not null
-     * @throws DateTimeException if unable to convert to a {@code Duration}
+     * @return the equivalent period-duration, not null
+     * @throws DateTimeException if unable to convert to a {@code PeriodDuration}
      * @throws ArithmeticException if numeric overflow occurs
      */
     public static PeriodDuration from(TemporalAmount amount) {
@@ -563,7 +563,7 @@ public final class PeriodDuration
      * This set can be used in conjunction with {@link #get(TemporalUnit)}
      * to access the entire state of the amount.
      *
-     * @return a list containing the days unit, not null
+     * @return a list containing the supported units, not null
      */
     @Override
     public List<TemporalUnit> getUnits() {
@@ -620,7 +620,7 @@ public final class PeriodDuration
      * This returns true if both {@link Period#isZero()} and {@link Duration#isZero()}
      * return true.
      *
-     * @return true if this period is zero-length
+     * @return true if this amount is zero-length
      */
     public boolean isZero() {
         return period.isZero() && duration.isZero();
@@ -636,7 +636,7 @@ public final class PeriodDuration
      * This instance is immutable and unaffected by this method call.
      *
      * @param amountToAdd  the amount to add, not null
-     * @return a {@code Days} based on this instance with the requested amount added, not null
+     * @return a {@code PeriodDuration} based on this instance with the requested amount added, not null
      * @throws DateTimeException if the specified amount contains an invalid unit
      * @throws ArithmeticException if numeric overflow occurs
      */
@@ -654,13 +654,13 @@ public final class PeriodDuration
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param amountToAdd  the amount to add, not null
-     * @return a {@code Days} based on this instance with the requested amount subtracted, not null
+     * @param amountToSubtract  the amount to subtract, not null
+     * @return a {@code PeriodDuration} based on this instance with the requested amount subtracted, not null
      * @throws DateTimeException if the specified amount contains an invalid unit
      * @throws ArithmeticException if numeric overflow occurs
      */
-    public PeriodDuration minus(TemporalAmount amountToAdd) {
-        PeriodDuration other = PeriodDuration.from(amountToAdd);
+    public PeriodDuration minus(TemporalAmount amountToSubtract) {
+        PeriodDuration other = PeriodDuration.from(amountToSubtract);
         return of(period.minus(other.period), duration.minus(other.duration));
     }
 
@@ -688,7 +688,7 @@ public final class PeriodDuration
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  a period field is {@code Integer.MIN_VALUE} or the duration seconds is {@code Long.MIN_VALUE}
      */
     public PeriodDuration negated() {
         return multipliedBy(-1);
@@ -701,7 +701,7 @@ public final class PeriodDuration
      * This normalizes the years and months units, leaving the days unit unchanged.
      * The result is exact, always representing the same amount of time.
      * <p>
-     * The months unit is adjusted to have an absolute value less than 11,
+     * The months unit is adjusted to have an absolute value less than 12,
      * with the years unit being adjusted to compensate. For example, a period of
      * "1 year and 15 months" will be normalized to "2 years and 3 months".
      * <p>

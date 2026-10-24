@@ -102,7 +102,6 @@ public enum AccountingYearDivision {
     //-----------------------------------------------------------------------
     /**
      * Gets the range of months in a year.
-     * <p>
      * <ul>
      * <li>The AccountingYearDivision {@code QUARTERS_OF_PATTERN_4_4_5_WEEKS} range is [1, 12].
      * <li>The AccountingYearDivision {@code QUARTERS_OF_PATTERN_4_5_4_WEEKS} range is [1, 12].
@@ -138,7 +137,7 @@ public enum AccountingYearDivision {
     }
 
     /**
-     * Get the number of weeks in the given month (period), with the leap year in the indicated month.
+     * Get the number of weeks in the given month (period), with the leap week in the indicated month.
      * 
      * @param month  The month for which to get the count of weeks.
      * @param leapWeekInMonth  The month in which the leap-week resides

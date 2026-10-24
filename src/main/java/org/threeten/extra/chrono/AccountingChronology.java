@@ -79,7 +79,7 @@ import org.jspecify.annotations.Nullable;
  * <li>day-of-month - There are 28 or 35 days in each Accounting month, numbered from 1 to 35.
  *  Month length depends on how the year has been divided.
  *  When the Accounting leap year occurs, a week (7 days) is added to a specific month;
- *  this increases to maximum day-of-month numbering to 35 or 42.
+ *  this increases the maximum day-of-month numbering to 35 or 42.
  * <li>day-of-year - There are 364 days in a standard Accounting year and 371 in a leap year.
  *  The days are numbered from 1 to 364 or 1 to 371.
  * <li>leap-year - Leap years usually occur every 5 or 6 years.  Timing depends on settings chosen.
@@ -178,8 +178,9 @@ public final class AccountingChronology extends AbstractChronology implements Se
      * @param inLastWeek  whether the year ends in the last week of the month, or nearest the end-of-month
      * @param division  how the year is divided, not null
      * @param leapWeekInMonth  the month in which the leap-week resides, valid for {@code division}, not zero
+     * @param yearOffset  the offset applied to the accounting year number
      * @return the created Chronology, not null
-     * @throws DateTimeException if the chronology cannot be built
+     * @throws IllegalStateException if the chronology cannot be built
      */
     static AccountingChronology create(
             DayOfWeek endsOn,
@@ -233,6 +234,7 @@ public final class AccountingChronology extends AbstractChronology implements Se
      * @param alignedWeekOfMonthRange  Range of weeks in month.
      * @param dayOfMonthRange  Range of days in month.
      * @param daysToEpoch  The number of days between the start of Accounting 1 and ISO 1970.
+     * @param yearOffset  The offset applied to the accounting year number.
      */
     private AccountingChronology(DayOfWeek endsOn, Month end, boolean inLastWeek, AccountingYearDivision division, int leapWeekInMonth, int yearZeroDifference, ValueRange alignedWeekOfMonthRange,
             ValueRange dayOfMonthRange, int daysToEpoch, int yearOffset) {
