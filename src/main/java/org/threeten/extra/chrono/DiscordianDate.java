@@ -33,7 +33,6 @@ package org.threeten.extra.chrono;
 
 import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_YEAR;
 import static java.time.temporal.ChronoField.DAY_OF_MONTH;
-import static java.time.temporal.ChronoField.DAY_OF_WEEK;
 import static java.time.temporal.ChronoField.DAY_OF_YEAR;
 import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
@@ -42,6 +41,7 @@ import static org.threeten.extra.chrono.DiscordianChronology.DAYS_IN_MONTH;
 import static org.threeten.extra.chrono.DiscordianChronology.DAYS_IN_WEEK;
 import static org.threeten.extra.chrono.DiscordianChronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.DiscordianChronology.OFFSET_FROM_ISO_0000;
+import static org.threeten.extra.chrono.DiscordianChronology.WEEKS_IN_MONTH;
 import static org.threeten.extra.chrono.DiscordianChronology.WEEKS_IN_YEAR;
 
 import java.io.Serializable;
@@ -54,7 +54,6 @@ import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
 import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -113,6 +112,10 @@ public final class DiscordianDate
      * The days per 400 year long cycle.
      */
     private static final int DAYS_PER_LONG_CYCLE = (DAYS_PER_CYCLE * 4) + 1;
+    /**
+     * The days in a regular year.
+     */
+    private static final int DAYS_IN_STANDARD_YEAR = DAYS_IN_MONTH * MONTHS_IN_YEAR;
     /**
      * Offset in days from start of year to St. Tib's Day.
      */
@@ -189,8 +192,8 @@ public final class DiscordianDate
      * St. Tib's Day is indicated by specifying 0 for both month and day-of-month.
      *
      * @param prolepticYear  the Discordian proleptic-year
-     * @param month  the Discordian month-of-year, from 1 to 5
-     * @param dayOfMonth  the Discordian day-of-month, from 1 to 73
+     * @param month  the Discordian month-of-year, from 1 to 5, or 0 for St.Tib's Day
+     * @param dayOfMonth  the Discordian day-of-month, from 1 to 73, or 0 for St.Tib's Day
      * @return the date in Discordian calendar system, not null
      * @throws DateTimeException if the value of any field is out of range,
      *  or if the day-of-month is invalid for the month-year
@@ -232,7 +235,7 @@ public final class DiscordianDate
      * The day must be valid for the year, otherwise an exception will be thrown.
      *
      * @param prolepticYear  the Discordian proleptic-year
-     * @param dayOfYear  the Discordian day-of-year, from 1 to 366
+     * @param dayOfYear  the Discordian day-of-year, from 1 to 366, count includes St.Tib's Day
      * @return the date in Discordian calendar system, not null
      * @throws DateTimeException if the value of any field is out of range,
      *  or if the day-of-year is invalid for the year
@@ -396,11 +399,6 @@ public final class DiscordianDate
     }
 
     @Override
-    AbstractDate withDayOfYear(int value) {
-        return plusDays(value - getDayOfYear());
-    }
-
-    @Override
     int lengthOfWeek() {
         return DAYS_IN_WEEK;
     }
@@ -411,38 +409,34 @@ public final class DiscordianDate
     }
 
     @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, 15);
-    }
-
-    @Override
-    AbstractDate withDayOfMonth(int newValue) {
-        return resolvePrevious(getProlepticYear(), getMonth(), newValue);
-    }
-
-    @Override
     DiscordianDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
         return resolvePreviousValid(newYear, newMonth, dayOfMonth);
     }
 
     //-----------------------------------------------------------------------
     @Override
-    ValueRange rangeChrono(ChronoField field) {
-        switch (field) {
-            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-            case DAY_OF_WEEK:
-                return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, DAYS_IN_WEEK);
-            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                return ValueRange.of(isLeapYear() ? 0 : 1, DAYS_IN_WEEK);
-            case ALIGNED_WEEK_OF_YEAR:
-                return ValueRange.of(isLeapYear() ? 0 : 1, WEEKS_IN_YEAR);
-            case DAY_OF_MONTH:
-                return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, DAYS_IN_MONTH);
-            case MONTH_OF_YEAR:
-                return ValueRange.of(isLeapYear() ? 0 : 1, MONTHS_IN_YEAR);
-            default:
-                return super.rangeChrono(field);
-        }
+    ValueRange rangeDayOfWeek() {
+        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, DAYS_IN_WEEK);
+    }
+
+    @Override
+    ValueRange rangeDayOfMonth() {
+        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, DAYS_IN_MONTH);
+    }
+
+    @Override
+    ValueRange rangeAlignedWeekOfMonth() {
+        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, WEEKS_IN_MONTH);
+    }
+
+    @Override
+    ValueRange rangeAlignedWeekOfYear() {
+        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, WEEKS_IN_YEAR);
+    }
+
+    @Override
+    ValueRange rangeMonthOfYear() {
+        return month == 0 ? ValueRange.of(0, 0) : ValueRange.of(1, MONTHS_IN_YEAR);
     }
 
     //-----------------------------------------------------------------------
@@ -457,11 +451,7 @@ public final class DiscordianDate
                 case ALIGNED_WEEK_OF_MONTH:
                     return month == 0 ? 0 : super.getLong(field);
                 case ALIGNED_WEEK_OF_YEAR:
-                    if (month == 0) {
-                        return 0;
-                    } else {
-                        return ((getDayOfYear() - (getDayOfYear() >= ST_TIBS_OFFSET && isLeapYear() ? 1 : 0) - 1) / DAYS_IN_WEEK) + 1;
-                    }
+                    return month == 0 ? 0 : logicalDayOfYear() / DAYS_IN_WEEK + 1;
                 default:
                     break;
             }
@@ -474,9 +464,7 @@ public final class DiscordianDate
         if (month == 0) {
             return 0;
         }
-        // Need to offset to account for added day.
-        int dayOfYear = getDayOfYear() - (getDayOfYear() >= ST_TIBS_OFFSET && isLeapYear() ? 1 : 0);
-        return (dayOfYear - 1) % DAYS_IN_WEEK + 1;
+        return logicalDayOfYear() % DAYS_IN_WEEK + 1;
     }
 
     @Override
@@ -533,6 +521,9 @@ public final class DiscordianDate
         if (field instanceof ChronoField) {
             ChronoField f = (ChronoField) field;
             DiscordianChronology.INSTANCE.range(f).checkValidValue(newValue, f);
+            if (isSupported(f) && newValue == getLong(f)) {
+                return this;
+            }
             int nvalue = (int) newValue;
             // trying to move to St Tibs
             if (nvalue == 0 && isLeapYear()) {
@@ -552,52 +543,27 @@ public final class DiscordianDate
                         break;
                 }
             }
-            // currently on St Tibs
+            // currently on St Tibs, use the previous valid day (day 59) as the base, retaining St Tibs if the new year is leap
             if (month == 0) {
-                switch (f) {
-                    case YEAR:
-                    case YEAR_OF_ERA:
-                        if (DiscordianChronology.INSTANCE.isLeapYear(nvalue)) {
-                            return DiscordianDate.create(nvalue, 0, 0);
-                        }
-                        // fall through
-                    default:
-                        return DiscordianDate.create(prolepticYear, 1, 60).with(field, newValue);
-                }
+                DiscordianDate adjusted = create(prolepticYear, 1, ST_TIBS_OFFSET - 1).with(field, newValue);
+                boolean yearChange = f == ChronoField.YEAR || f == ChronoField.YEAR_OF_ERA || f == ChronoField.ERA;
+                return yearChange && adjusted.isLeapYear() ? create(adjusted.prolepticYear, 0, 0) : adjusted;
             }
             // validate range (generally excluding zero value)
             range(f).checkValidValue(newValue, f);
+            // aligned fields move by logical days, which skip St. Tib's Day
             switch (f) {
                 case DAY_OF_WEEK:
                 case ALIGNED_DAY_OF_WEEK_IN_MONTH:
                 case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                    if (month == 1
-                            && day >= ST_TIBS_OFFSET - DAYS_IN_WEEK + 1 && day < ST_TIBS_OFFSET + 1
-                            && isLeapYear()) {
-                        int currentDayOfWeek = getDayOfWeek();
-                        // St. Tib's Day is between the 4th and 5th days of the week...
-                        if (currentDayOfWeek < DAYS_IN_WEEK && nvalue == DAYS_IN_WEEK) {
-                            return (DiscordianDate) plusDays(nvalue - currentDayOfWeek + 1);
-                        } else if (currentDayOfWeek == DAYS_IN_WEEK && nvalue < DAYS_IN_WEEK) {
-                            return (DiscordianDate) plusDays(nvalue - currentDayOfWeek - 1);
-                        }
-                    }
-                    break;
+                    return plusByPacked(newValue - getLong(f), 1);
                 case ALIGNED_WEEK_OF_MONTH:
                 case ALIGNED_WEEK_OF_YEAR:
-                    if ((month == 1 || field == ALIGNED_WEEK_OF_YEAR) && isLeapYear()) {
-                        // St. Tib's Day is in the middle of the 12th week...
-                        int alignedWeek = (int) getLong(field);
-                        int currentDayOfWeek = getDayOfWeek();
-                        if ((alignedWeek > ST_TIBS_OFFSET / DAYS_IN_WEEK || (alignedWeek == ST_TIBS_OFFSET / DAYS_IN_WEEK && currentDayOfWeek == DAYS_IN_WEEK))
-                                && (nvalue < ST_TIBS_OFFSET / DAYS_IN_WEEK || (nvalue == ST_TIBS_OFFSET / DAYS_IN_WEEK && currentDayOfWeek < DAYS_IN_WEEK))) {
-                            return (DiscordianDate) plusDays((newValue - alignedWeek) * DAYS_IN_WEEK - 1);
-                        } else if ((nvalue > ST_TIBS_OFFSET / DAYS_IN_WEEK || (nvalue == ST_TIBS_OFFSET / DAYS_IN_WEEK && currentDayOfWeek == DAYS_IN_WEEK))
-                                && (alignedWeek < ST_TIBS_OFFSET / DAYS_IN_WEEK || (alignedWeek == ST_TIBS_OFFSET / DAYS_IN_WEEK && currentDayOfWeek < DAYS_IN_WEEK))) {
-                            return (DiscordianDate) plusDays((newValue - alignedWeek) * lengthOfWeek() + 1);
-                        }
-                    }
-                    break;
+                    return plusByPacked(newValue - getLong(f), DAYS_IN_WEEK);
+                case DAY_OF_MONTH:
+                    return create(prolepticYear, month, nvalue);
+                case MONTH_OF_YEAR:
+                    return create(prolepticYear, nvalue, day);
                 default:
                     break;
             }
@@ -613,33 +579,11 @@ public final class DiscordianDate
 
     @Override
     public DiscordianDate plus(long amountToAdd, TemporalUnit unit) {
-        if (unit instanceof ChronoUnit) {
-            ChronoUnit f = (ChronoUnit) unit;
-            switch (f) {
-                case WEEKS:
-                    return plusWeeks(amountToAdd);
-                case MONTHS:
-                    return plusMonths(amountToAdd);
-                default:
-                    break;
-            }
-        }
         return (DiscordianDate) super.plus(amountToAdd, unit);
     }
 
-    @Override
-    DiscordianDate plusMonths(long months) {
-        if (months == 0) {
-            return this;
-        }
-        long calcEm = Math.addExact(getProlepticMonth(), months);
-        int newYear = Math.toIntExact(Math.floorDiv(calcEm, MONTHS_IN_YEAR));
-        int newMonth = (int) (Math.floorMod(calcEm, MONTHS_IN_YEAR) + 1);
-        // If the starting date was St. Tib's Day, attempt to retain that status.
-        if (month == 0 && newMonth == 1) {
-            newMonth = 0;
-        }
-        return resolvePrevious(newYear, newMonth, day);
+    DiscordianDate plusDays(long days) {
+        return (DiscordianDate) super.plusDays(days);
     }
 
     @Override
@@ -647,16 +591,52 @@ public final class DiscordianDate
         if (weeks == 0) {
             return this;
         }
-        long calcEm = Math.addExact(getProlepticWeek(), weeks);
-        int newYear = Math.toIntExact(Math.floorDiv(calcEm, WEEKS_IN_YEAR));
-        // Give St. Tib's Day the same day-of-week as the day after it.
-        int newDayOfYear = (int) (Math.floorMod(calcEm, WEEKS_IN_YEAR)) * DAYS_IN_WEEK + (month == 0 ? DAYS_IN_WEEK : get(DAY_OF_WEEK));
-        // Need to offset day-of-year if leap year, and not heading to St. Tib's Day again.
-        if (DiscordianChronology.INSTANCE.isLeapYear(newYear)
-                && (newDayOfYear > ST_TIBS_OFFSET || (newDayOfYear == ST_TIBS_OFFSET && month != 0))) {
-            newDayOfYear++;
+        return plusByPacked(weeks, DAYS_IN_WEEK);
+    }
+
+    @Override
+    DiscordianDate plusMonths(long months) {
+        if (months == 0) {
+            return this;
         }
-        return ofYearDay(newYear, newDayOfYear);
+        return plusByPacked(months,  DAYS_IN_MONTH);
+    }
+
+    @Override
+    DiscordianDate plusYears(long years) {
+        if (years == 0) {
+            return this;
+        }
+        return plusByPacked(years, DAYS_IN_STANDARD_YEAR);
+    }
+
+    // add an amount of units to the packed long value, then decode back into a date
+    private DiscordianDate plusByPacked(long amount, int unitInDays) {
+        return ofPacked(Math.addExact(packed(), Math.multiplyExact(amount, 2 * unitInDays)));
+    }
+
+    // represent the date in a packed long value, where the logical day is doubled to give St. Tib's Day its own slot
+    private long packed() {
+        return (prolepticYear * (long) DAYS_IN_STANDARD_YEAR + logicalDayOfYear()) * 2 + (month == 0 ? 1 : 0);  // no overflow
+    }
+
+    // zero-based day-of-year ignoring St. Tib's Day, which shares the logical day of day 59 (it follows it)
+    private int logicalDayOfYear() {
+        return month == 0 ? ST_TIBS_OFFSET - 2 : (month - 1) * DAYS_IN_MONTH + day - 1;
+    }
+
+    // decode the packed long value back into a date, retaining St. Tib's Day only if valid
+    // if St. Tib's Day is not valid, the previous valid day naturally results from the division/modulus
+    private static DiscordianDate ofPacked(long packed) {
+        long logicalDay = Math.floorDiv(packed, 2L);
+        int year = Math.toIntExact(Math.floorDiv(logicalDay, (long) DAYS_IN_STANDARD_YEAR));
+        int dayOfYear0 = (int) Math.floorMod(logicalDay, (long) DAYS_IN_STANDARD_YEAR);
+        if (Math.floorMod(packed, 2L) == 1 &&
+                dayOfYear0 == ST_TIBS_OFFSET - 2 &&
+                DiscordianChronology.INSTANCE.isLeapYear(year)) {
+            return of(year, 0, 0);
+        }
+        return of(year, dayOfYear0 / DAYS_IN_MONTH + 1, dayOfYear0 % DAYS_IN_MONTH + 1);
     }
 
     @Override
@@ -677,33 +657,15 @@ public final class DiscordianDate
     }
 
     @Override
-    long doUntil(AbstractDate end, TemporalUnit unit) {
-        if (unit instanceof ChronoUnit) {
-            if (unit == ChronoUnit.WEEKS) {
-                return weeksUntil(DiscordianDate.from(end));
-            }
-        }
-        return super.doUntil(end, unit);
-    }
-
-    long weeksUntil(DiscordianDate end) {
-        long weekStart = this.getProlepticWeek() * 8L;
-        long weekEnd = end.getProlepticWeek() * 8L;
-        // Toggle offset for St. Tib's Day based on the direction traveled.
-        long packed1 = weekStart + (this.month == 0 && end.month != 0 ? (weekEnd > weekStart ? DAYS_IN_WEEK : DAYS_IN_WEEK - 1) : this.getDayOfWeek());  // no overflow
-        long packed2 = weekEnd + (end.month == 0 && this.month != 0 ? (weekStart > weekEnd ? DAYS_IN_WEEK : DAYS_IN_WEEK - 1) : end.getDayOfWeek());  // no overflow
-        return (packed2 - packed1) / 8L;
+    long weeksUntil(AbstractDate baseEnd) {
+        DiscordianDate end = DiscordianDate.from(baseEnd);
+        return (end.packed() - this.packed()) / (2 * DAYS_IN_WEEK);
     }
 
     @Override
-    long monthsUntil(AbstractDate end) {
-        DiscordianDate discordianEnd = DiscordianDate.from(end);
-        long monthStart = this.getProlepticMonth() * 128L;
-        long monthEnd = discordianEnd.getProlepticMonth() * 128L;
-        // Toggle offset for St. Tib's Day based on the direction traveled.
-        long packed1 = monthStart + (this.month == 0 && discordianEnd.month != 0 ? (monthEnd > monthStart ? ST_TIBS_OFFSET : ST_TIBS_OFFSET - 1) : this.getDayOfMonth());  // no overflow
-        long packed2 = monthEnd + (discordianEnd.month == 0 && this.month != 0 ? (monthStart > monthEnd ? ST_TIBS_OFFSET : ST_TIBS_OFFSET - 1) : end.getDayOfMonth());  // no overflow
-        return (packed2 - packed1) / 128L;
+    long monthsUntil(AbstractDate baseEnd) {
+        DiscordianDate end = DiscordianDate.from(baseEnd);
+        return (end.packed() - this.packed()) / (2 * DAYS_IN_MONTH);
     }
 
     @Override
@@ -712,9 +674,11 @@ public final class DiscordianDate
 
         int years = Math.toIntExact(monthsUntil / MONTHS_IN_YEAR);
         int months = (int) (monthsUntil % MONTHS_IN_YEAR);
-        int days = (int) this.plusMonths(monthsUntil).daysUntil(endDateExclusive);
+        // ChronoPeriod has no weeks, so the remaining time is expressed in days, measured
+        // from the real result of adding the months, as that may have skipped over St. Tib's Day
+        int days = Math.toIntExact(plusMonths(monthsUntil).daysUntil(endDateExclusive));
 
-        return DiscordianChronology.INSTANCE.period(years, months, days);
+        return getChronology().period(years, months, days);
     }
 
     //-----------------------------------------------------------------------
