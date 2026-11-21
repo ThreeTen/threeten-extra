@@ -90,6 +90,8 @@ import com.google.common.testing.EqualsTester;
 @SuppressWarnings({"static-method"})
 public class TestInternationalFixedChronology {
 
+    public static final InternationalFixedChronology CHRONOLOGY = InternationalFixedChronology.INSTANCE;
+
     //-----------------------------------------------------------------------
     // Chronology.of(String)
     //-----------------------------------------------------------------------
@@ -97,7 +99,7 @@ public class TestInternationalFixedChronology {
     public void test_chronology() {
         Chronology chrono = Chronology.of("Ifc");
         assertNotNull(chrono);
-        assertEquals(InternationalFixedChronology.INSTANCE, chrono);
+        assertEquals(CHRONOLOGY, chrono);
         assertEquals("Ifc", chrono.getId());
         assertNull(chrono.getCalendarType());
     }
@@ -163,7 +165,7 @@ public class TestInternationalFixedChronology {
         long end = LocalDate.of(9999, 12, 31).toEpochDay();
         for (long epochDay = start; epochDay <= end; epochDay++) {
             long ed = epochDay;
-            assertEquals(ed, InternationalFixedChronology.INSTANCE.dateEpochDay(ed).toEpochDay(),
+            assertEquals(ed, CHRONOLOGY.dateEpochDay(ed).toEpochDay(),
                 () -> "epoch day did not round-trip: " + ed);
         }
     }
@@ -173,9 +175,9 @@ public class TestInternationalFixedChronology {
         for (int year = 1; year <= 9999; year++) {
             // Year Day is always 13/29, in leap years and non-leap years alike
             assertEquals(
-                InternationalFixedDate.of(year, 13, 29),
-                InternationalFixedChronology.INSTANCE.dateEpochDay(LocalDate.of(year, 12, 31).toEpochDay()),
-                "wrong Year Day for International fixed year " + year);
+                    InternationalFixedDate.of(year, 13, 29),
+                    CHRONOLOGY.dateEpochDay(LocalDate.of(year, 12, 31).toEpochDay()),
+                    "wrong Year Day for International fixed year " + year);
         }
     }
 
@@ -194,7 +196,7 @@ public class TestInternationalFixedChronology {
     @ParameterizedTest
     @MethodSource("data_samples")
     public void test_InternationalFixedDate_chronology_dateEpochDay(InternationalFixedDate fixed, LocalDate iso) {
-        assertEquals(fixed, InternationalFixedChronology.INSTANCE.dateEpochDay(iso.toEpochDay()));
+        assertEquals(fixed, CHRONOLOGY.dateEpochDay(iso.toEpochDay()));
     }
 
     @ParameterizedTest
@@ -206,13 +208,13 @@ public class TestInternationalFixedChronology {
     @ParameterizedTest
     @MethodSource("data_samples")
     public void test_InternationalFixedDate_until_InternationalFixedDate(InternationalFixedDate fixed, LocalDate iso) {
-        assertEquals(InternationalFixedChronology.INSTANCE.period(0, 0, 0), fixed.until(fixed));
+        assertEquals(CHRONOLOGY.period(0, 0, 0), fixed.until(fixed));
     }
 
     @ParameterizedTest
     @MethodSource("data_samples")
     public void test_InternationalFixedDate_until_LocalDate(InternationalFixedDate fixed, LocalDate iso) {
-        assertEquals(InternationalFixedChronology.INSTANCE.period(0, 0, 0), fixed.until(iso));
+        assertEquals(CHRONOLOGY.period(0, 0, 0), fixed.until(iso));
     }
 
     @ParameterizedTest
@@ -224,7 +226,7 @@ public class TestInternationalFixedChronology {
     @ParameterizedTest
     @MethodSource("data_samples")
     public void test_Chronology_date_Temporal(InternationalFixedDate fixed, LocalDate iso) {
-        assertEquals(fixed, InternationalFixedChronology.INSTANCE.date(iso));
+        assertEquals(fixed, CHRONOLOGY.date(iso));
     }
 
     @ParameterizedTest
@@ -327,7 +329,7 @@ public class TestInternationalFixedChronology {
 
     @Test
     public void test_chronology_dateYearDay_badDate() {
-        assertThrows(DateTimeException.class, () -> InternationalFixedChronology.INSTANCE.dateYearDay(2001, 366));
+        assertThrows(DateTimeException.class, () -> CHRONOLOGY.dateYearDay(2001, 366));
     }
 
     //-----------------------------------------------------------------------
@@ -343,18 +345,18 @@ public class TestInternationalFixedChronology {
             InternationalFixedDate base = InternationalFixedDate.of(year, 1, 1);
             assertEquals(isLeapYear.test(year), base.isLeapYear());
             assertEquals(isLeapYear.test(year) ? 366 : 365, base.lengthOfYear());
-            assertEquals(isLeapYear.test(year), InternationalFixedChronology.INSTANCE.isLeapYear(year));
+            assertEquals(isLeapYear.test(year), CHRONOLOGY.isLeapYear(year));
         }
     }
 
     @Test
     public void test_isLeapYear_specific() {
-        assertTrue(InternationalFixedChronology.INSTANCE.isLeapYear(400));
-        assertFalse(InternationalFixedChronology.INSTANCE.isLeapYear(100));
-        assertTrue(InternationalFixedChronology.INSTANCE.isLeapYear(4));
-        assertFalse(InternationalFixedChronology.INSTANCE.isLeapYear(3));
-        assertFalse(InternationalFixedChronology.INSTANCE.isLeapYear(2));
-        assertFalse(InternationalFixedChronology.INSTANCE.isLeapYear(1));
+        assertTrue(CHRONOLOGY.isLeapYear(400));
+        assertFalse(CHRONOLOGY.isLeapYear(100));
+        assertTrue(CHRONOLOGY.isLeapYear(4));
+        assertFalse(CHRONOLOGY.isLeapYear(3));
+        assertFalse(CHRONOLOGY.isLeapYear(2));
+        assertFalse(CHRONOLOGY.isLeapYear(1));
     }
 
     //-----------------------------------------------------------------------
@@ -400,7 +402,7 @@ public class TestInternationalFixedChronology {
 
     @Test
     public void test_era_valid() {
-        Era era = InternationalFixedChronology.INSTANCE.eraOf(1);
+        Era era = CHRONOLOGY.eraOf(1);
         assertNotNull(era);
         assertEquals(1, era.getValue());
     }
@@ -419,7 +421,7 @@ public class TestInternationalFixedChronology {
     @ParameterizedTest
     @MethodSource("data_invalidEraValues")
     public void test_era_invalid(int eraValue) {
-        assertThrows(DateTimeException.class, () -> InternationalFixedChronology.INSTANCE.eraOf(eraValue));
+        assertThrows(DateTimeException.class, () -> CHRONOLOGY.eraOf(eraValue));
     }
 
     //-----------------------------------------------------------------------
@@ -428,12 +430,12 @@ public class TestInternationalFixedChronology {
     @Test
     public void test_era_loop() {
         for (int year = 1; year < 200; year++) {
-            InternationalFixedDate base = InternationalFixedChronology.INSTANCE.date(year, 1, 1);
+            InternationalFixedDate base = CHRONOLOGY.date(year, 1, 1);
             assertEquals(year, base.get(YEAR));
             InternationalFixedEra era = InternationalFixedEra.CE;
             assertEquals(era, base.getEra());
             assertEquals(year, base.get(YEAR_OF_ERA));
-            InternationalFixedDate eraBased = InternationalFixedChronology.INSTANCE.date(era, year, 1, 1);
+            InternationalFixedDate eraBased = CHRONOLOGY.date(era, year, 1, 1);
             assertEquals(base, eraBased);
         }
     }
@@ -441,24 +443,24 @@ public class TestInternationalFixedChronology {
     @Test
     public void test_era_yearDay_loop() {
         for (int year = 1; year < 200; year++) {
-            InternationalFixedDate base = InternationalFixedChronology.INSTANCE.dateYearDay(year, 1);
+            InternationalFixedDate base = CHRONOLOGY.dateYearDay(year, 1);
             assertEquals(year, base.get(YEAR));
             InternationalFixedEra era = InternationalFixedEra.CE;
             assertEquals(era, base.getEra());
             assertEquals(year, base.get(YEAR_OF_ERA));
-            InternationalFixedDate eraBased = InternationalFixedChronology.INSTANCE.dateYearDay(era, year, 1);
+            InternationalFixedDate eraBased = CHRONOLOGY.dateYearDay(era, year, 1);
             assertEquals(base, eraBased);
         }
     }
 
     @Test
     public void test_prolepticYear_specific() {
-        assertEquals(4, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 4));
-        assertEquals(3, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 3));
-        assertEquals(2, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 2));
-        assertEquals(1, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 1));
-        assertEquals(2000, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 2000));
-        assertEquals(1582, InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, 1582));
+        assertEquals(4, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 4));
+        assertEquals(3, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 3));
+        assertEquals(2, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 2));
+        assertEquals(1, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 1));
+        assertEquals(2000, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 2000));
+        assertEquals(1582, CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, 1582));
     }
 
     public static Object[][] data_prolepticYear_bad() {
@@ -472,27 +474,27 @@ public class TestInternationalFixedChronology {
     @ParameterizedTest
     @MethodSource("data_prolepticYear_bad")
     public void test_prolepticYearBad(int year) {
-        assertThrows(DateTimeException.class, () -> InternationalFixedChronology.INSTANCE.prolepticYear(InternationalFixedEra.CE, year));
+        assertThrows(DateTimeException.class, () -> CHRONOLOGY.prolepticYear(InternationalFixedEra.CE, year));
     }
 
     @Test
     public void test_prolepticYear_badEra() {
-        assertThrows(ClassCastException.class, () -> InternationalFixedChronology.INSTANCE.prolepticYear(IsoEra.CE, 4));
+        assertThrows(ClassCastException.class, () -> CHRONOLOGY.prolepticYear(IsoEra.CE, 4));
     }
 
     @Test
     public void test_Chronology_eraOf() {
-        assertEquals(InternationalFixedEra.CE, InternationalFixedChronology.INSTANCE.eraOf(1));
+        assertEquals(InternationalFixedEra.CE, CHRONOLOGY.eraOf(1));
     }
 
     @Test
     public void test_Chronology_eraOf_invalid() {
-        assertThrows(DateTimeException.class, () -> InternationalFixedChronology.INSTANCE.eraOf(0));
+        assertThrows(DateTimeException.class, () -> CHRONOLOGY.eraOf(0));
     }
 
     @Test
     public void test_Chronology_eras() {
-        List<Era> eras = InternationalFixedChronology.INSTANCE.eras();
+        List<Era> eras = CHRONOLOGY.eras();
         assertEquals(1, eras.size());
         assertTrue(eras.contains(InternationalFixedEra.CE));
     }
@@ -502,85 +504,123 @@ public class TestInternationalFixedChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_Chronology_range() {
-        assertEquals(ValueRange.of(0, 1, 0, 7), InternationalFixedChronology.INSTANCE.range(ALIGNED_DAY_OF_WEEK_IN_MONTH));
-        assertEquals(ValueRange.of(0, 1, 0, 7), InternationalFixedChronology.INSTANCE.range(ALIGNED_DAY_OF_WEEK_IN_YEAR));
-        assertEquals(ValueRange.of(0, 1, 0, 4), InternationalFixedChronology.INSTANCE.range(ALIGNED_WEEK_OF_MONTH));
-        assertEquals(ValueRange.of(0, 1, 0, 52), InternationalFixedChronology.INSTANCE.range(ALIGNED_WEEK_OF_YEAR));
-        assertEquals(ValueRange.of(0, 1, 0, 7), InternationalFixedChronology.INSTANCE.range(DAY_OF_WEEK));
-        assertEquals(ValueRange.of(1, 29), InternationalFixedChronology.INSTANCE.range(DAY_OF_MONTH));
-        assertEquals(ValueRange.of(1, 365, 366), InternationalFixedChronology.INSTANCE.range(DAY_OF_YEAR));
-        assertEquals(ValueRange.of(1, 1), InternationalFixedChronology.INSTANCE.range(ERA));
-        assertEquals(ValueRange.of(-719_162, 1_000_001 * 365L + 242_500 - 719_528), InternationalFixedChronology.INSTANCE.range(EPOCH_DAY));
-        assertEquals(ValueRange.of(1, 13), InternationalFixedChronology.INSTANCE.range(MONTH_OF_YEAR));
-        assertEquals(ValueRange.of(13, 1_000_000 * 13L + 12), InternationalFixedChronology.INSTANCE.range(PROLEPTIC_MONTH));
-        assertEquals(ValueRange.of(1, 1_000_000), InternationalFixedChronology.INSTANCE.range(YEAR));
-        assertEquals(ValueRange.of(1, 1_000_000), InternationalFixedChronology.INSTANCE.range(YEAR_OF_ERA));
+        assertEquals(ValueRange.of(0, 1, 7, 7), CHRONOLOGY.range(ALIGNED_DAY_OF_WEEK_IN_MONTH));
+        assertEquals(ValueRange.of(0, 1, 7, 7), CHRONOLOGY.range(ALIGNED_DAY_OF_WEEK_IN_YEAR));
+        assertEquals(ValueRange.of(1, 4), CHRONOLOGY.range(ALIGNED_WEEK_OF_MONTH));
+        assertEquals(ValueRange.of(1, 52), CHRONOLOGY.range(ALIGNED_WEEK_OF_YEAR));
+        assertEquals(ValueRange.of(0, 1, 7, 7), CHRONOLOGY.range(DAY_OF_WEEK));
+        assertEquals(ValueRange.of(1, 28, 29), CHRONOLOGY.range(DAY_OF_MONTH));
+        assertEquals(ValueRange.of(1, 365, 366), CHRONOLOGY.range(DAY_OF_YEAR));
+        assertEquals(ValueRange.of(1, 1), CHRONOLOGY.range(ERA));
+        assertEquals(ValueRange.of(-719_162, 1_000_000 * 365L + 242_499 - 719_528), CHRONOLOGY.range(EPOCH_DAY));
+        assertEquals(ValueRange.of(1, 13), CHRONOLOGY.range(MONTH_OF_YEAR));
+        assertEquals(ValueRange.of(13, 999_999 * 13L + 12), CHRONOLOGY.range(PROLEPTIC_MONTH));
+        assertEquals(ValueRange.of(1, 999_999), CHRONOLOGY.range(YEAR));
+        assertEquals(ValueRange.of(1, 999_999), CHRONOLOGY.range(YEAR_OF_ERA));
     }
 
     //-----------------------------------------------------------------------
     // InternationalFixedDate.range
     //-----------------------------------------------------------------------
     public static Object[][] data_ranges() {
+        int leapYear = 2012;
+        int nonLeapYear = 2011;
         return new Object[][] {
-            // Leap Day and Year Day are members of months
-            {2012, 6, 29, DAY_OF_MONTH, ValueRange.of(1, 29)},
-            {2012, 13, 29, DAY_OF_MONTH, ValueRange.of(1, 29)},
-            {2012, 1, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 2, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 3, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 4, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 5, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 6, 23, DAY_OF_MONTH, ValueRange.of(1, 29)},
-            {2012, 7, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 8, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 9, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 10, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 11, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 12, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2012, 13, 23, DAY_OF_MONTH, ValueRange.of(1, 29)},
+                // Leap Day and Year Day are members of months
+                {leapYear, 6, 29, DAY_OF_MONTH, ValueRange.of(1, 29)},
+                {leapYear, 13, 29, DAY_OF_MONTH, ValueRange.of(1, 29)},
+                {leapYear, 1, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 2, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 3, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 4, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 5, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 6, 23, DAY_OF_MONTH, ValueRange.of(1, 29)},
+                {leapYear, 7, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 8, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 9, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 10, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 11, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 12, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {leapYear, 13, 23, DAY_OF_MONTH, ValueRange.of(1, 29)},
+                {nonLeapYear, 6, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
+                {nonLeapYear, 13, 23, DAY_OF_MONTH, ValueRange.of(1, 29)},
 
-            {2012, 1, 23, DAY_OF_YEAR, ValueRange.of(1, 366)},
-            // Leap Day is still in same year, so (1 to 13) in leap year
-            {2012, 1, 23, MONTH_OF_YEAR, ValueRange.of(1, 13)},
-            {2012, 1, 23, EPOCH_DAY, ValueRange.of(-719_162, 1_000_001 * 365L + 242_500 - 719_528)},
-            {2012, 1, 23, ERA, ValueRange.of(1, 1)},
-            {2012, 1, 23, PROLEPTIC_MONTH, ValueRange.of(13, 1_000_000 * 13L + 12)},
-            {2012, 1, 23, YEAR, ValueRange.of(1, 1_000_000)},
-            {2012, 1, 23, YEAR_OF_ERA, ValueRange.of(1, 1_000_000)},
-            // Leap Day/Year Day in own months, so (0 to 0) or (1 to 7)
-            {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 0)},
-            {2012, 13, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 0)},
-            {2012, 1, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
-            {2012, 6, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
-            {2012, 12, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
-            // Leap Day/Year Day in own months, so (0 to 0) or (1 to 4)
-            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, ValueRange.of(0, 0)},
-            {2012, 13, 29, ALIGNED_WEEK_OF_MONTH, ValueRange.of(0, 0)},
-            {2012, 1, 23, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
-            {2012, 6, 23, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
-            {2012, 12, 23, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
-            // Leap Day/Year Day in own months, so (0 to 0) or (1 to 7)
-            {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 0)},
-            {2012, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 0)},
-            {2012, 1, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
-            {2012, 6, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
-            {2012, 12, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
-            // Leap Day/Year Day in own months, so (0 to 0) or (1 to 4)
-            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, ValueRange.of(0, 0)},
-            {2012, 13, 29, ALIGNED_WEEK_OF_YEAR, ValueRange.of(0, 0)},
-            {2012, 1, 23, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
-            {2012, 6, 23, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
-            {2012, 12, 23, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
-            // Leap Day and Year Day in own 'week's, so (0 to 0) or (1 to 7)
-            {2012, 6, 29, DAY_OF_WEEK, ValueRange.of(0, 0)},
-            {2012, 13, 29, DAY_OF_WEEK, ValueRange.of(0, 0)},
-            {2012, 1, 23, DAY_OF_WEEK, ValueRange.of(1, 7)},
-            {2012, 6, 23, DAY_OF_WEEK, ValueRange.of(1, 7)},
-            {2012, 12, 23, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {leapYear, 1, 23, DAY_OF_YEAR, ValueRange.of(1, 366)},
+                {nonLeapYear, 13, 23, DAY_OF_YEAR, ValueRange.of(1, 365)},
 
-            {2011, 6, 23, DAY_OF_MONTH, ValueRange.of(1, 28)},
-            {2011, 13, 23, DAY_OF_YEAR, ValueRange.of(1, 365)},
-            {2011, 13, 23, MONTH_OF_YEAR, ValueRange.of(1, 13)},
+                {leapYear, 13, 23, MONTH_OF_YEAR, ValueRange.of(1, 13)},
+                {nonLeapYear, 13, 23, MONTH_OF_YEAR, ValueRange.of(1, 13)},
+
+                // Leap Day/Year Day counted as long weeks, so (0 to 7), otherwise (1 to 7)
+                {leapYear, 1, 23, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {leapYear, 6, 29, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 6, 28, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 6, 22, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 6, 21, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {leapYear, 13, 29, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 13, 28, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 13, 22, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {leapYear, 13, 21, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {nonLeapYear, 1, 23, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {nonLeapYear, 6, 28, DAY_OF_WEEK, ValueRange.of(1, 7)},
+                {nonLeapYear, 13, 29, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 28, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 22, DAY_OF_WEEK, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 21, DAY_OF_WEEK, ValueRange.of(1, 7)},
+
+                // Leap Day/Year Day counted as long weeks, so (0 to 7), otherwise (1 to 7)
+                {leapYear, 1, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                {leapYear, 6, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 6, 28, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 6, 22, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 6, 21, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                {leapYear, 13, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 13, 28, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 13, 22, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {leapYear, 13, 21, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                {nonLeapYear, 1, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                {nonLeapYear, 6, 28, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                {nonLeapYear, 13, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 28, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 22, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 21, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(1, 7)},
+                // Leap Day/Year Day counted as long weeks, so (0 to 7), otherwise (1 to 7)
+                {leapYear, 1, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+                {leapYear, 6, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 6, 28, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 6, 22, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 6, 21, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+                {leapYear, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 13, 28, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 13, 22, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {leapYear, 13, 21, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+                {nonLeapYear, 1, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+                {nonLeapYear, 6, 28, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+                {nonLeapYear, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 28, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 22, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(0, 7)},
+                {nonLeapYear, 13, 21, ALIGNED_DAY_OF_WEEK_IN_YEAR, ValueRange.of(1, 7)},
+
+                // Leap Day/Year Day counted as long weeks, so always (1 to 4)
+                {leapYear, 1, 23, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                {leapYear, 6, 29, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                {leapYear, 13, 29, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                {nonLeapYear, 1, 23, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                {nonLeapYear, 6, 28, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                {nonLeapYear, 13, 29, ALIGNED_WEEK_OF_MONTH, ValueRange.of(1, 4)},
+                // Leap Day/Year Day counted as long weeks, so always (1 to 52)
+                {leapYear, 1, 23, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+                {leapYear, 6, 29, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+                {leapYear, 13, 29, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+                {nonLeapYear, 1, 23, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+                {nonLeapYear, 6, 28, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+                {nonLeapYear, 13, 29, ALIGNED_WEEK_OF_YEAR, ValueRange.of(1, 52)},
+
+                {leapYear, 1, 23, EPOCH_DAY, ValueRange.of(-719_162, 1_000_000 * 365L + 242_499 - 719_528)},
+                {leapYear, 1, 23, ERA, ValueRange.of(1, 1)},
+                {leapYear, 1, 23, PROLEPTIC_MONTH, ValueRange.of(13, 999_999 * 13L + 12)},
+                {leapYear, 1, 23, YEAR, ValueRange.of(1, 999_999)},
+                {leapYear, 1, 23, YEAR_OF_ERA, ValueRange.of(1, 999_999)},
         };
     }
 
@@ -627,9 +667,9 @@ public class TestInternationalFixedChronology {
             {2014, 13, 29, DAY_OF_YEAR, 13 * 28 + 1},
             {2012, 13, 29, DAY_OF_YEAR, 13 * 28 + 1 + 1},
             {2014, 13, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, 0},
-            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 0},
+            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 4},
             {2014, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 0},
-            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 0},
+            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 52},
             {2014, 13, 29, MONTH_OF_YEAR, 13},
             {2014, 13, 29, PROLEPTIC_MONTH, 2014 * 13 + 13 - 1},
 
@@ -647,9 +687,9 @@ public class TestInternationalFixedChronology {
             {2012, 6, 29, DAY_OF_MONTH, 29},
             {2012, 6, 29, DAY_OF_YEAR, 6 * 28 + 1},
             {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, 0},
-            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 0},
+            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 4},
             {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 0},
-            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 0},
+            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 24},
             {2012, 6, 29, MONTH_OF_YEAR, 6},
             {2012, 6, 29, PROLEPTIC_MONTH, 2012 * 13 + 6 - 1},
 
@@ -723,11 +763,11 @@ public class TestInternationalFixedChronology {
             {2014, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 6, 2014, 13, 27},
             {2014, 13, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 7, 2014, 13, 28},
 
-            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 0, 2014, 13, 29},
-            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 3, 2014, 13, 15},
+            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 4, 2014, 13, 29},
+            {2014, 13, 29, ALIGNED_WEEK_OF_MONTH, 3, 2014, 13, 21},
 
-            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 0, 2014, 13, 29},
-            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 3, 2014, 1, 15},
+            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 52, 2014, 13, 29},
+            {2014, 13, 29, ALIGNED_WEEK_OF_YEAR, 3, 2014, 1, 21},
 
             {2014, 13, 29, DAY_OF_WEEK, 0, 2014, 13, 29},
             {2014, 13, 28, DAY_OF_WEEK, 1, 2014, 13, 22},
@@ -772,11 +812,11 @@ public class TestInternationalFixedChronology {
             {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 6, 2012, 6, 27},
             {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_YEAR, 7, 2012, 6, 28},
 
-            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 0, 2012, 6, 29},
-            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 3, 2012, 6, 15},
+            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 4, 2012, 6, 29},
+            {2012, 6, 29, ALIGNED_WEEK_OF_MONTH, 3, 2012, 6, 21},
 
-            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 0, 2012, 6, 29},
-            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 3, 2012, 1, 15},
+            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 24, 2012, 6, 29},
+            {2012, 6, 29, ALIGNED_WEEK_OF_YEAR, 3, 2012, 1, 21},
             {2012, 1, 1, ALIGNED_WEEK_OF_YEAR, 52, 2012, 13, 22},
             {2012, 13, 28, ALIGNED_WEEK_OF_YEAR, 1, 2012, 1, 7},
 
@@ -809,6 +849,12 @@ public class TestInternationalFixedChronology {
             {2012, 3, 28, DAY_OF_YEAR, 169, 2012, 6, 29},
             {2013, 3, 28, DAY_OF_YEAR, 169, 2013, 7, 1},
             {2013, 7, 1, YEAR, 2012, 2012, 7, 1},
+
+            // lenient overflow
+            {2013, 1, 1, DAY_OF_MONTH, 29, 2013, 2, 1},
+            {2013, 6, 1, DAY_OF_MONTH, 29, 2013, 7, 1},
+            {2012, 1, 1, DAY_OF_MONTH, 29, 2012, 2, 1},
+            {2013, 1, 1, DAY_OF_YEAR, 366, 2014, 1, 1},
         };
     }
 
@@ -822,14 +868,10 @@ public class TestInternationalFixedChronology {
 
     public static Object[][] data_with_bad() {
         return new Object[][] {
-            {2013, 1, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 0},
             {2013, 1, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 8},
-            {2012, 1, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 0},
             {2012, 1, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 8},
 
-            {2013, 1, 1, ALIGNED_DAY_OF_WEEK_IN_YEAR, 0},
             {2013, 1, 1, ALIGNED_DAY_OF_WEEK_IN_YEAR, 8},
-            {2012, 1, 1, ALIGNED_DAY_OF_WEEK_IN_YEAR, 0},
             {2012, 1, 1, ALIGNED_DAY_OF_WEEK_IN_YEAR, 8},
 
             {2013, 1, 1, ALIGNED_WEEK_OF_MONTH, 0},
@@ -842,26 +884,20 @@ public class TestInternationalFixedChronology {
             {2012, 1, 1, ALIGNED_WEEK_OF_YEAR, 0},
             {2012, 1, 1, ALIGNED_WEEK_OF_YEAR, 53},
 
-            {2013, 1, 1, DAY_OF_WEEK, 0},
             {2013, 1, 1, DAY_OF_WEEK, 8},
-            {2012, 1, 1, DAY_OF_WEEK, 0},
             {2012, 1, 1, DAY_OF_WEEK, 8},
             {2013, 1, 1, DAY_OF_MONTH, -1},
-            {2013, 1, 1, DAY_OF_MONTH, 29},
-            {2013, 6, 1, DAY_OF_MONTH, 29},
             {2012, 6, 1, DAY_OF_MONTH, 30},
             {2012, 1, 1, DAY_OF_MONTH, -2},
-            {2012, 1, 1, DAY_OF_MONTH, 29},
             {2013, 13, 1, DAY_OF_MONTH, 30},
             {2012, 13, 1, DAY_OF_MONTH, 30},
 
             {2013, 1, 1, DAY_OF_YEAR, 0},
             {2012, 1, 1, DAY_OF_YEAR, 0},
-            {2013, 1, 1, DAY_OF_YEAR, 366},
             {2012, 1, 1, DAY_OF_YEAR, 367},
 
             {2013, 1, 1, EPOCH_DAY, -719_163},
-            {2013, 1, 1, EPOCH_DAY, 1_000_001 * 365L + 242_500 - 719_528 + 1},
+            {2013, 1, 1, EPOCH_DAY, 1_000_000 * 365L + 242_499 - 719_528 + 1},
 
             {2013, 1, 1, MONTH_OF_YEAR, -1},
             {2013, 1, 1, MONTH_OF_YEAR, 14},
@@ -870,10 +906,7 @@ public class TestInternationalFixedChronology {
 
             {2013, 1, 1, YEAR, 0},
 
-            {2012, 6, 21, DAY_OF_WEEK, 0},
-            {2012, 6, 21, ALIGNED_DAY_OF_WEEK_IN_MONTH, 0},
             {2012, 6, 21, ALIGNED_WEEK_OF_MONTH, 0},
-            {2012, 6, 21, ALIGNED_DAY_OF_WEEK_IN_YEAR, 0},
             {2012, 6, 21, ALIGNED_WEEK_OF_YEAR, 0},
         };
     }
@@ -980,6 +1013,11 @@ public class TestInternationalFixedChronology {
 
             {2012, 6, 21, 52 + 1, WEEKS, 2013, 6, 28},
             {2013, 6, 21, 6 * 52 + 1, WEEKS, 2019, 6, 28},
+
+            {2014, 1, 22, 1, WEEKS, 2014, 2, 1},
+            {2014, 13, 22, 1, WEEKS, 2015, 1, 1},
+            {2014, 13, 28, 1, WEEKS, 2015, 1, 7},
+            {2014, 2, 3, 5, WEEKS, 2014, 3, 10},
         };
     }
 
@@ -1007,8 +1045,8 @@ public class TestInternationalFixedChronology {
             {2012, 6, 29, 8, DAYS, 2012, 7, 8},
             {2012, 6, 29, -3, DAYS, 2012, 6, 26},
             {2012, 6, 29, 0, WEEKS, 2012, 6, 29},
-            {2012, 6, 29, 3, WEEKS, 2012, 7, 22},
-            {2012, 6, 29, -5, WEEKS, 2012, 5, 22},
+            {2012, 6, 29, 3, WEEKS, 2012, 7, 21},
+            {2012, 6, 29, -5, WEEKS, 2012, 5, 21},
             {2012, 6, 29, 52 * 4, WEEKS, 2016, 6, 29},
             {2012, 6, 29, 0, MONTHS, 2012, 6, 29},
             {2012, 6, 29, 3, MONTHS, 2012, 9, 28},
@@ -1048,8 +1086,8 @@ public class TestInternationalFixedChronology {
             {2012, 6, 21, 8, DAYS, 2012, 6, 29},
             {2012, 7, 3, -3, DAYS, 2012, 6, 29},
             {2012, 6, 29, 0, WEEKS, 2012, 6, 29},
-            {2012, 6, 8, 3, WEEKS, 2012, 6, 29},
-            {2012, 8, 8, -5, WEEKS, 2012, 6, 29},
+            {2012, 6, 7, 3, WEEKS, 2012, 6, 29},
+            {2012, 8, 7, -5, WEEKS, 2012, 6, 29},
             {2012, 6, 29, 28, WEEKS, 2012, 13, 29},
             {2008, 6, 29, 52 * 4, WEEKS, 2012, 6, 29},
             {2012, 6, 29, 0, MONTHS, 2012, 6, 29},
@@ -1098,6 +1136,14 @@ public class TestInternationalFixedChronology {
             long amount, TemporalUnit unit,
             int year, int month, int dom) {
         assertEquals(InternationalFixedDate.of(expectedYear, expectedMonth, expectedDom), InternationalFixedDate.of(year, month, dom).minus(amount, unit));
+    }
+
+    @Test
+    public void test_plus_MONTHS_overflowInt() {
+        InternationalFixedDate date = InternationalFixedDate.of(222, 1, 1);
+        assertThrows(DateTimeException.class, () -> date.plus(4294967296L + 5, MONTHS));
+        assertThrows(DateTimeException.class, () -> date.plus(-4294967296L, MONTHS));
+        assertThrows(DateTimeException.class, () -> date.plus(Long.MIN_VALUE + 1, MONTHS));
     }
 
     @Test
@@ -1283,7 +1329,7 @@ public class TestInternationalFixedChronology {
             // start with one day before Year Day
             {2003, 13, 28, 2004, 6, 29, 0, 6, 1},
             {2003, 13, 28, 2004, 7, 1, 0, 6, 2},
-            {2004, 13, 28, 2004, 6, 29, 0, -7, 0},
+            {2004, 13, 28, 2004, 6, 29, 0, -6, -28},
             {2004, 13, 28, 2004, 7, 1, 0, -6, -27},
             {2003, 13, 28, 2005, 1, 1, 1, 0, 2},
             {2003, 13, 28, 2002, 13, 28, -1, 0, 0},
@@ -1311,6 +1357,11 @@ public class TestInternationalFixedChronology {
             {2004, 6, 28, 2003, 13, 28, 0, -6, 0},
             {2000, 6, 28, 2000, 7, 1, 0, 0, 2},
             {2000, 6, 28, 2000, 8, 1, 0, 1, 1},
+
+            // across Year Day
+            {2005, 1, 10, 2006, 1, 9, 0, 12, 28},
+            {406, 10, 19, 591, 1, 18, 184, 3, 28},
+            {2006, 1, 9, 2005, 1, 10, 0, -12, -27},
         };
     }
 
@@ -1333,7 +1384,7 @@ public class TestInternationalFixedChronology {
             int yearPeriod, int monthPeriod, int dayPeriod) {
         InternationalFixedDate start = InternationalFixedDate.of(year1, month1, dom1);
         InternationalFixedDate end = InternationalFixedDate.of(year2, month2, dom2);
-        ChronoPeriod period = InternationalFixedChronology.INSTANCE.period(yearPeriod, monthPeriod, dayPeriod);
+        ChronoPeriod period = CHRONOLOGY.period(yearPeriod, monthPeriod, dayPeriod);
         assertEquals(period, start.until(end));
     }
 
@@ -1349,7 +1400,7 @@ public class TestInternationalFixedChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_plus_Period() {
-        assertEquals(InternationalFixedDate.of(2014, 8, 1), InternationalFixedDate.of(2014, 5, 26).plus(InternationalFixedChronology.INSTANCE.period(0, 2, 3)));
+        assertEquals(InternationalFixedDate.of(2014, 8, 1), InternationalFixedDate.of(2014, 5, 26).plus(CHRONOLOGY.period(0, 2, 3)));
     }
 
     @Test
@@ -1359,12 +1410,295 @@ public class TestInternationalFixedChronology {
 
     @Test
     public void test_minus_Period() {
-        assertEquals(InternationalFixedDate.of(2014, 3, 23), InternationalFixedDate.of(2014, 5, 26).minus(InternationalFixedChronology.INSTANCE.period(0, 2, 3)));
+        assertEquals(InternationalFixedDate.of(2014, 3, 23), InternationalFixedDate.of(2014, 5, 26).minus(CHRONOLOGY.period(0, 2, 3)));
     }
 
     @Test
     public void test_minus_Period_ISO() {
         assertThrows(DateTimeException.class, () -> InternationalFixedDate.of(2014, 5, 26).minus(Period.ofMonths(2)));
+    }
+
+    //-----------------------------------------------------------------------
+    // until(), period and weeks
+    //-----------------------------------------------------------------------
+    private static void assertUntil(InternationalFixedDate start, InternationalFixedDate end, int years, int months, int days) {
+        ChronoPeriod expected = CHRONOLOGY.period(years, months, days);
+        assertEquals(expected, start.until(end), start + " -> " + end);
+        assertEquals(end, start.plus(expected), start + " -> " + end);
+    }
+
+    @Test
+    public void test_until_period_branches() {
+        // same month
+        assertUntil(InternationalFixedDate.of(2014, 1, 10), InternationalFixedDate.of(2014, 1, 20), 0, 0, 10);
+        assertUntil(InternationalFixedDate.of(2014, 1, 20), InternationalFixedDate.of(2014, 1, 10), 0, 0, -10);
+        // forward, end day >= start day
+        assertUntil(InternationalFixedDate.of(2014, 1, 10), InternationalFixedDate.of(2014, 3, 20), 0, 2, 10);
+        // forward, end day < start day, so one fewer month
+        assertUntil(InternationalFixedDate.of(2014, 1, 20), InternationalFixedDate.of(2014, 3, 10), 0, 1, 18);
+        // backward, end day < start day
+        assertUntil(InternationalFixedDate.of(2014, 3, 20), InternationalFixedDate.of(2014, 1, 10), 0, -2, -10);
+        // backward, end day == start day
+        assertUntil(InternationalFixedDate.of(2014, 3, 20), InternationalFixedDate.of(2014, 2, 20), 0, -1, 0);
+        // backward, end day > start day, so one fewer month
+        assertUntil(InternationalFixedDate.of(2014, 3, 10), InternationalFixedDate.of(2014, 1, 20), 0, -1, -18);
+        // across years
+        assertUntil(InternationalFixedDate.of(2014, 1, 20), InternationalFixedDate.of(2016, 3, 10), 2, 1, 18);
+        assertUntil(InternationalFixedDate.of(2016, 3, 10), InternationalFixedDate.of(2014, 1, 20), -2, -1, -18);
+        // start day clamped when adding the months
+        assertUntil(InternationalFixedDate.of(2014, 13, 29), InternationalFixedDate.of(2015, 5, 28), 0, 4, 28);
+        assertUntil(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 8, 28), 0, 1, 28);
+        // Leap Day and Year Day are days, not weeks, so no special handling in the period
+        assertUntil(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 7, 7), 0, 0, 7);
+        assertUntil(InternationalFixedDate.of(2014, 13, 29), InternationalFixedDate.of(2015, 1, 7), 0, 0, 7);
+    }
+
+    @Test
+    public void test_until_periodRoundTrip_aroundSpecialDays() {
+        for (int[] ym : new int[][] {{2012, 6}, {2012, 13}, {2013, 13}, {2011, 13}}) {
+            for (int day = 20; day <= 29; day++) {
+                InternationalFixedDate start = InternationalFixedDate.of(ym[0], ym[1], day);
+                for (int i = 0; i < 800; i++) {
+                    InternationalFixedDate forward = start.plus(i, DAYS);
+                    assertEquals(forward, start.plus(start.until(forward)), start + " -> " + forward);
+                    InternationalFixedDate backward = start.minus(i, DAYS);
+                    assertEquals(backward, start.plus(start.until(backward)), start + " -> " + backward);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void test_until_neverPassesEnd() {
+        TemporalUnit[] units = {DAYS, WEEKS, MONTHS, YEARS, DECADES};
+        for (int[] ym : new int[][] {{2012, 6}, {2012, 13}, {2013, 13}, {2013, 1}}) {
+            for (int day = 1; day <= 29; day++) {
+                if (day > CHRONOLOGY.date(ym[0], ym[1], 1).lengthOfMonth()) {
+                    continue;
+                }
+                InternationalFixedDate start = InternationalFixedDate.of(ym[0], ym[1], day);
+                for (int i = -1500; i < 1500; i += 7) {
+                    InternationalFixedDate end = start.plus(i, DAYS);
+                    for (TemporalUnit unit : units) {
+                        long n = start.until(end, unit);
+                        InternationalFixedDate result = start.plus(n, unit);
+                        assertTrue(i >= 0 ? !result.isAfter(end) : !result.isBefore(end), start + " -> " + end + " " + unit);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void test_until_weeks_consistent() {
+        // week arithmetic keeps the day-of-week, Leap Day and Year Day are day-of-week 0 of the last week
+        for (InternationalFixedDate start : new InternationalFixedDate[] {
+                InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2013, 13, 29),
+                InternationalFixedDate.of(2012, 6, 22), InternationalFixedDate.of(2012, 6, 28),
+                InternationalFixedDate.of(2012, 7, 1), InternationalFixedDate.of(2013, 1, 7)}) {
+            for (int i = -600; i <= 600; i++) {
+                InternationalFixedDate end = start.plus(i, DAYS);
+                long weeks = start.until(end, WEEKS);
+                InternationalFixedDate plusWeeks = start.plus(weeks, WEEKS);
+                if (i >= 0) {
+                    assertFalse(plusWeeks.isAfter(end), start + " -> " + end);
+                } else {
+                    assertFalse(plusWeeks.isBefore(end), start + " -> " + end);
+                }
+                // never off by more than a week (8 days at most)
+                assertTrue(Math.abs(end.toEpochDay() - plusWeeks.toEpochDay()) <= 8, start + " -> " + end);
+                assertEquals(start.minus(weeks, WEEKS), start.plus(-weeks, WEEKS));
+            }
+        }
+    }
+
+    @Test
+    public void test_until_weeks_specialDays() {
+        // see comment on weeksUntil() in InternationalFixedDate.java for the rationale of these assertions
+        assertEquals(0, InternationalFixedDate.of(2014, 13, 29).until(InternationalFixedDate.of(2015, 1, 7), WEEKS));
+        assertEquals(InternationalFixedDate.of(2015, 1, 7), InternationalFixedDate.of(2014, 13, 29).plus(1, WEEKS));
+        assertEquals(1, InternationalFixedDate.of(2014, 13, 29).until(InternationalFixedDate.of(2015, 1, 8), WEEKS));
+        assertEquals(7, InternationalFixedDate.of(2014, 13, 29).until(InternationalFixedDate.of(2015, 1, 7), DAYS));
+        // week of the last day-of-week 0
+        assertEquals(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 6, 22).plus(0, WEEKS).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 5, 28).plus(0, WEEKS).plus(1, MONTHS).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2012, 7, 7), InternationalFixedDate.of(2012, 6, 29).plus(1, WEEKS));
+        assertEquals(InternationalFixedDate.of(2012, 6, 14), InternationalFixedDate.of(2012, 6, 29).plus(-2, WEEKS));
+    }
+
+    //-----------------------------------------------------------------------
+    // plus() and minus() edge cases
+    //-----------------------------------------------------------------------
+    @Test
+    public void test_plus_clamped() {
+        assertEquals(InternationalFixedDate.of(2015, 1, 28), InternationalFixedDate.of(2014, 13, 29).plus(1, MONTHS));
+        assertEquals(InternationalFixedDate.of(2012, 7, 28), InternationalFixedDate.of(2012, 6, 29).plus(1, MONTHS));
+        assertEquals(InternationalFixedDate.of(2012, 5, 28), InternationalFixedDate.of(2012, 6, 29).minus(1, MONTHS));
+        assertEquals(InternationalFixedDate.of(2013, 6, 28), InternationalFixedDate.of(2012, 6, 29).plus(1, YEARS));
+        assertEquals(InternationalFixedDate.of(2011, 6, 28), InternationalFixedDate.of(2012, 6, 29).minus(1, YEARS));
+        assertEquals(InternationalFixedDate.of(2016, 6, 29), InternationalFixedDate.of(2012, 6, 29).plus(4, YEARS));
+        assertEquals(InternationalFixedDate.of(2013, 13, 29), InternationalFixedDate.of(2012, 13, 29).plus(1, YEARS));
+    }
+
+    @Test
+    public void test_minus_sameAsPlusNegative() {
+        for (InternationalFixedDate base : new InternationalFixedDate[] {
+                InternationalFixedDate.of(20012, 3, 28), InternationalFixedDate.of(20012, 6, 29), InternationalFixedDate.of(20012, 13, 29)}) {
+            for (TemporalUnit unit : new TemporalUnit[] {DAYS, WEEKS, MONTHS, YEARS, DECADES, CENTURIES, MILLENNIA}) {
+                for (long amount : new long[] {-13, -1, 0, 1, 13}) {
+                    assertEquals(base.plus(-amount, unit), base.minus(amount, unit));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void test_plus_outOfRange() {
+        InternationalFixedDate min = InternationalFixedDate.of(1, 1, 1);
+        InternationalFixedDate max = InternationalFixedDate.of(999_999, 13, 29);
+        assertEquals(max, max.plus(0, DAYS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, DAYS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, DAYS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, WEEKS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, WEEKS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, MONTHS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, MONTHS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, DECADES));
+        assertThrows(DateTimeException.class, () -> max.plus(1, CENTURIES));
+        assertThrows(DateTimeException.class, () -> max.plus(1, MILLENNIA));
+        assertThrows(DateTimeException.class, () -> max.plus(1, ERAS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, ERAS));
+    }
+
+    @Test
+    public void test_plus_overflow() {
+        InternationalFixedDate base = InternationalFixedDate.of(2012, 6, 28);
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, DAYS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, WEEKS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, MONTHS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, YEARS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, DECADES));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, CENTURIES));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, MILLENNIA));
+        assertThrows(RuntimeException.class, () -> base.minus(Long.MIN_VALUE, DAYS));
+        assertThrows(RuntimeException.class, () -> base.minus(Long.MIN_VALUE, WEEKS));
+        assertThrows(RuntimeException.class, () -> base.minus(Long.MIN_VALUE, YEARS));
+    }
+
+    //-----------------------------------------------------------------------
+    // with() and fields across all days
+    //-----------------------------------------------------------------------
+    private static final TemporalField[] ALL_FIELDS = {
+        DAY_OF_WEEK, ALIGNED_DAY_OF_WEEK_IN_MONTH, ALIGNED_DAY_OF_WEEK_IN_YEAR, DAY_OF_MONTH, DAY_OF_YEAR,
+        EPOCH_DAY, ALIGNED_WEEK_OF_MONTH, ALIGNED_WEEK_OF_YEAR, MONTH_OF_YEAR, PROLEPTIC_MONTH,
+        YEAR_OF_ERA, YEAR, ERA};
+
+    @Test
+    public void test_fields_rangeAndWithRoundTrip() {
+        InternationalFixedDate date = InternationalFixedDate.of(2011, 1, 1);
+        for (int i = 0; i < 3 * 366; i++) {
+            for (TemporalField field : ALL_FIELDS) {
+                long value = date.getLong(field);
+                assertTrue(date.range(field).isValidValue(value), date + " " + field + " " + value);
+                assertTrue(CHRONOLOGY.range((java.time.temporal.ChronoField) field).isValidValue(value), date + " " + field);
+                assertEquals(date, date.with(field, value), date + " " + field);
+            }
+            date = date.plus(1, DAYS);
+        }
+    }
+
+    @Test
+    public void test_fields_weeks() {
+        InternationalFixedDate date = InternationalFixedDate.of(2011, 1, 1);
+        for (int i = 0; i < 3 * 366; i++) {
+            boolean special = date.getDayOfMonth() == 29;
+            int week = special ? 4 : (date.getDayOfMonth() - 1) / 7 + 1;
+            assertEquals(week, date.get(ALIGNED_WEEK_OF_MONTH), date.toString());
+            assertEquals((date.getMonth() - 1) * 4 + week, date.get(ALIGNED_WEEK_OF_YEAR), date.toString());
+            assertEquals(special ? 0 : (date.getDayOfMonth() - 1) % 7 + 1, date.get(DAY_OF_WEEK), date.toString());
+            assertEquals(date.get(DAY_OF_WEEK), date.get(ALIGNED_DAY_OF_WEEK_IN_MONTH), date.toString());
+            assertEquals(date.get(DAY_OF_WEEK), date.get(ALIGNED_DAY_OF_WEEK_IN_YEAR), date.toString());
+            date = date.plus(1, DAYS);
+        }
+    }
+
+    @Test
+    public void test_with_TemporalField_weeksAndDayOfWeek() {
+        InternationalFixedDate date = InternationalFixedDate.of(2011, 1, 1);
+        for (int i = 0; i < 3 * 366; i++) {
+            for (int dow = 1; dow <= 7; dow++) {
+                InternationalFixedDate adjusted = date.with(DAY_OF_WEEK, dow);
+                assertEquals(dow, adjusted.get(DAY_OF_WEEK));
+                assertEquals(date.get(ALIGNED_WEEK_OF_MONTH), adjusted.get(ALIGNED_WEEK_OF_MONTH));
+                assertEquals(date.getMonth(), adjusted.getMonth());
+                assertEquals(adjusted, date.with(ALIGNED_DAY_OF_WEEK_IN_MONTH, dow));
+                assertEquals(adjusted, date.with(ALIGNED_DAY_OF_WEEK_IN_YEAR, dow));
+            }
+            for (int week = 1; week <= 4; week++) {
+                InternationalFixedDate adjusted = date.with(ALIGNED_WEEK_OF_MONTH, week);
+                assertEquals(week, adjusted.get(ALIGNED_WEEK_OF_MONTH));
+                assertEquals(date.getMonth(), adjusted.getMonth());
+                // Leap Day and Year Day become the last day of the week outside the last week
+                assertEquals(date.get(DAY_OF_WEEK) == 0 && week < 4 ? 7 : date.get(DAY_OF_WEEK), adjusted.get(DAY_OF_WEEK));
+            }
+            for (int week = 1; week <= 52; week++) {
+                InternationalFixedDate adjusted = date.with(ALIGNED_WEEK_OF_YEAR, week);
+                assertEquals(week, adjusted.get(ALIGNED_WEEK_OF_YEAR));
+                assertEquals(date.getProlepticYear(), adjusted.getProlepticYear());
+            }
+            date = date.plus(1, DAYS);
+        }
+    }
+
+    @Test
+    public void test_with_TemporalField_dayOfWeekZero() {
+        assertEquals(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 6, 22).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 6, 28).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2013, 13, 29), InternationalFixedDate.of(2013, 13, 25).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2012, 6, 28), InternationalFixedDate.of(2012, 6, 29).with(DAY_OF_WEEK, 7));
+        assertEquals(InternationalFixedDate.of(2012, 6, 22), InternationalFixedDate.of(2012, 6, 29).with(DAY_OF_WEEK, 1));
+        // no such day in the week, overflows to the first day of the next week
+        assertEquals(InternationalFixedDate.of(2012, 6, 22), InternationalFixedDate.of(2012, 6, 21).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2013, 7, 1), InternationalFixedDate.of(2013, 6, 28).with(DAY_OF_WEEK, 0));
+        assertEquals(InternationalFixedDate.of(2012, 2, 1), InternationalFixedDate.of(2012, 1, 22).with(DAY_OF_WEEK, 0));
+    }
+
+    @Test
+    public void test_with_TemporalField_dayOverflow() {
+        assertEquals(InternationalFixedDate.of(2013, 2, 1), InternationalFixedDate.of(2013, 1, 20).with(DAY_OF_MONTH, 29));
+        assertEquals(InternationalFixedDate.of(2013, 7, 1), InternationalFixedDate.of(2013, 6, 20).with(DAY_OF_MONTH, 29));
+        assertEquals(InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2012, 6, 20).with(DAY_OF_MONTH, 29));
+        assertEquals(InternationalFixedDate.of(2014, 1, 1), InternationalFixedDate.of(2013, 6, 20).with(DAY_OF_YEAR, 366));
+        assertEquals(InternationalFixedDate.of(2012, 13, 29), InternationalFixedDate.of(2012, 6, 20).with(DAY_OF_YEAR, 366));
+        assertThrows(DateTimeException.class, () -> InternationalFixedDate.of(2012, 6, 20).with(DAY_OF_MONTH, 30));
+        assertThrows(DateTimeException.class, () -> InternationalFixedDate.of(2012, 6, 20).with(DAY_OF_YEAR, 367));
+    }
+
+    @Test
+    public void test_with_TemporalField_zeroOnSpecialDays() {
+        for (InternationalFixedDate date : new InternationalFixedDate[] {
+                InternationalFixedDate.of(2012, 6, 29), InternationalFixedDate.of(2013, 13, 29), InternationalFixedDate.of(2012, 13, 29)}) {
+            for (TemporalField field : new TemporalField[] {
+                    YEAR, YEAR_OF_ERA, MONTH_OF_YEAR, PROLEPTIC_MONTH, DAY_OF_MONTH, DAY_OF_YEAR,
+                    ALIGNED_WEEK_OF_MONTH, ALIGNED_WEEK_OF_YEAR, ERA}) {
+                assertThrows(DateTimeException.class, () -> date.with(field, 0), date + " " + field);
+            }
+            assertEquals(InternationalFixedDate.ofEpochDay(0), date.with(EPOCH_DAY, 0));
+            assertEquals(date, date.with(DAY_OF_WEEK, 0));
+            assertEquals(date, date.with(ALIGNED_DAY_OF_WEEK_IN_MONTH, 0));
+            assertEquals(date, date.with(ALIGNED_DAY_OF_WEEK_IN_YEAR, 0));
+        }
+    }
+
+    @Test
+    public void test_with_TemporalField_yearKeepsSpecialDay() {
+        assertEquals(InternationalFixedDate.of(2016, 6, 29), InternationalFixedDate.of(2012, 6, 29).with(YEAR, 2016));
+        assertEquals(InternationalFixedDate.of(2013, 6, 28), InternationalFixedDate.of(2012, 6, 29).with(YEAR, 2013));
+        assertEquals(InternationalFixedDate.of(2013, 13, 29), InternationalFixedDate.of(2012, 13, 29).with(YEAR, 2013));
+        assertEquals(InternationalFixedDate.of(2012, 13, 29), InternationalFixedDate.of(2012, 6, 29).with(MONTH_OF_YEAR, 13));
+        assertEquals(InternationalFixedDate.of(2012, 7, 28), InternationalFixedDate.of(2012, 6, 29).with(MONTH_OF_YEAR, 7));
     }
 
     //-----------------------------------------------------------------------
@@ -1409,9 +1743,9 @@ public class TestInternationalFixedChronology {
     @Test
     public void test_range_limits() {
         InternationalFixedDate min = InternationalFixedDate.ofYearDay(1, 1);
-        InternationalFixedDate max = InternationalFixedDate.ofYearDay(1_000_000, 366);
-        RangeLimitAssertions.assertNarrowRangeLimits(InternationalFixedChronology.INSTANCE, min, max);
+        InternationalFixedDate max = InternationalFixedDate.ofYearDay(999_999, 365);
+        RangeLimitAssertions.assertNarrowRangeLimits(CHRONOLOGY, min, max);
         assertThrows(DateTimeException.class, () -> InternationalFixedDate.ofYearDay(0, 1));
-        assertThrows(DateTimeException.class, () -> InternationalFixedDate.ofYearDay(1_000_001, 1));
+        assertThrows(DateTimeException.class, () -> InternationalFixedDate.ofYearDay(1_000_000, 1));
     }
 }
