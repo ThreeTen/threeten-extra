@@ -37,18 +37,18 @@ import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_0001_TO_1970;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_MONTH;
+import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_MONTH_LEAP;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_MONTH_LONG;
-import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_QUARTER;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_WEEK;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_YEAR;
-import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_YEAR_LONG;
+import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_YEAR_LEAP;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_MONTH_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.INSTANCE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.MONTH_OF_YEAR_RANGE;
-import static org.threeten.extra.chrono.Symmetry010Chronology.WEEKS_IN_YEAR;
+import static org.threeten.extra.chrono.Symmetry010Chronology.YEARS_IN_CYCLE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.YEAR_RANGE;
 
 import java.io.Serializable;
@@ -69,6 +69,7 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
+import java.util.Arrays;
 
 /**
  * A date in the Symmetry010 calendar system.
@@ -86,9 +87,9 @@ import java.time.temporal.TemporalUnit;
  * The months February, May, August, November span 31 days, all other months consist of 30 days.
  * In leap years, December is extended with a full week, the so-called "leap week".
  * Thus, December in a leap year has 37 days.
- * Since each month is made of full weeks, the calendar is perennial, with every date fixed always on the same weekday.
- * Each month starts on a Monday and ends on a Sunday; so does each year.
- * The 13th day of a month is always a Saturday.
+ * The calendar is perennial, with every date fixed always on the same weekday.
+ * Each quarter and each year starts on a Monday and ends on a Sunday.
+ * In each quarter, the first month starts on a Monday, the second on a Wednesday and the third on a Saturday.
  * <p>
  * More information is available on Wikipedia at
  * <a href='https://en.wikipedia.org/wiki/Symmetry010'>Symmetry010</a> or on the calendar's
@@ -109,6 +110,11 @@ public final class Symmetry010Date
      * Serialization version.
      */
     private static final long serialVersionUID = -8275627894629629L;
+    /**
+     * The day-of-year of the first day of months 1 to 12.
+     */
+    private static final int[] START_OF_MONTH = {1, 31, 62, 92, 122, 153, 183, 213, 244, 274, 304, 335};
+
     /**
      * The proleptic year.
      */
@@ -233,25 +239,17 @@ public final class Symmetry010Date
      *  or if the day-of-year is invalid for the year
      */
     static Symmetry010Date ofYearDay(int prolepticYear, int dayOfYear) {
-        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
+        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR);
         DAY_OF_YEAR_RANGE.checkValidValue(dayOfYear, DAY_OF_YEAR);
         boolean leap = INSTANCE.isLeapYear(prolepticYear);
         if (dayOfYear > DAYS_IN_YEAR && !leap) {
             throw new DateTimeException("Invalid date 'DayOfYear " + dayOfYear + "' as '" + prolepticYear + "' is not a leap year");
         }
 
-        int offset = Math.min(dayOfYear, DAYS_IN_YEAR) - 1;
-        int quarter = offset / DAYS_IN_QUARTER;
-        int day = ((dayOfYear - 1) - quarter * DAYS_IN_QUARTER) + 1;
-        int month = 1 + quarter * 3;
-
-        if (day > DAYS_IN_MONTH + DAYS_IN_MONTH + 1) {
-            month += 2;
-            day -= DAYS_IN_MONTH + DAYS_IN_MONTH + 1;
-        } else if (day > DAYS_IN_MONTH) {
-            month += 1;
-            day -= DAYS_IN_MONTH;
-        }
+        int index = Arrays.binarySearch(START_OF_MONTH, dayOfYear);
+        index = index >= 0 ? index : -index - 2;
+        int month = index + 1;
+        int day = dayOfYear - START_OF_MONTH[index] + 1;
         return new Symmetry010Date(prolepticYear, month, day);
     }
 
@@ -266,41 +264,20 @@ public final class Symmetry010Date
     static Symmetry010Date ofEpochDay(long epochDay) {
         checkEpochDay(epochDay);
         long zeroDay = epochDay + DAYS_0001_TO_1970 + 1;
-        long year = 1 + Math.floorDiv(293 * zeroDay, DAYS_PER_CYCLE);
+        long year = 1 + Math.floorDiv(YEARS_IN_CYCLE * zeroDay, DAYS_PER_CYCLE);
         long doy = zeroDay - (DAYS_IN_YEAR * (year - 1) + Symmetry010Chronology.getLeapYearsBefore(year) * DAYS_IN_WEEK);
 
         if (doy < 1) {
             year--;
-            doy += INSTANCE.isLeapYear(year) ? DAYS_IN_YEAR_LONG : DAYS_IN_YEAR;
+            doy += INSTANCE.isLeapYear(year) ? DAYS_IN_YEAR_LEAP : DAYS_IN_YEAR;
         }
 
-        int diy = INSTANCE.isLeapYear(year) ? DAYS_IN_YEAR_LONG : DAYS_IN_YEAR;
+        int diy = INSTANCE.isLeapYear(year) ? DAYS_IN_YEAR_LEAP : DAYS_IN_YEAR;
         if (doy > diy) {
             doy -= diy;
             year++;
         }
         return ofYearDay((int) year, (int) doy);
-    }
-
-    /**
-     * Consistency check for dates manipulations after calls to
-     *   {@link #plus(long, TemporalUnit)},
-     *   {@link #minus(long, TemporalUnit)},
-     *   {@link #until(AbstractDate, TemporalUnit)} or
-     *   {@link #with(TemporalField, long)}.
-     *
-     * @param prolepticYear  the Symmetry010 proleptic-year
-     * @param month  the Symmetry010 month, from 1 to 12
-     * @param dayOfMonth  the Symmetry010 day-of-month, from 1 to 30, or 1 to 31 in February, May, August, November,
-     *  or 1 to 37 in December in a Leap Year
-     * @return the resolved date
-     */
-    private static Symmetry010Date resolvePreviousValid(int prolepticYear, int month, int dayOfMonth) {
-        int monthR = Math.min(month, MONTHS_IN_YEAR);
-        int dayR = Math.min(dayOfMonth,
-                monthR == 12 && INSTANCE.isLeapYear(prolepticYear) ? DAYS_IN_MONTH + 7 :
-                monthR % 3 == 2 ? DAYS_IN_MONTH_LONG : DAYS_IN_MONTH);
-        return create(prolepticYear, monthR, dayR);
     }
 
     //-----------------------------------------------------------------------
@@ -315,12 +292,12 @@ public final class Symmetry010Date
      * @throws DateTimeException if the date is invalid
      */
     static Symmetry010Date create(int prolepticYear, int month, int dayOfMonth) {
-        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
+        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR);
         MONTH_OF_YEAR_RANGE.checkValidValue(month, MONTH_OF_YEAR);
         DAY_OF_MONTH_RANGE.checkValidValue(dayOfMonth, DAY_OF_MONTH);
 
         if (dayOfMonth > DAYS_IN_MONTH) {
-            if (month == MONTHS_IN_YEAR) {
+            if (month == 12) {
                 if (!INSTANCE.isLeapYear(prolepticYear)) {
                     throw new DateTimeException("Invalid Leap Day as '" + prolepticYear + "' is not a leap year");
                 }
@@ -382,28 +359,6 @@ public final class Symmetry010Date
         return MONTHS_IN_YEAR;
     }
 
-    @Override
-    int getDayOfWeek() {
-        return ((dayOfYear - 1 + getDayOfMonthOffset()) % DAYS_IN_WEEK) + 1;
-    }
-
-    long getProlepticWeek() {
-        return ((long) prolepticYear) * WEEKS_IN_YEAR +
-               Symmetry010Chronology.getLeapYearsBefore(prolepticYear) +
-               ((dayOfYear - 1) / DAYS_IN_WEEK) - 1;
-    }
-
-    /**
-     * Each 1st month of a quarter (month % 3 == 1) starts on a Monday,    offset is 0.
-     * Each 2nd month of a quarter (month % 3 == 2) starts on a Wednesday, offset is 2.
-     * Each 3rd month of a quarter (month % 3 == 0) starts on a Saturday,  offset is 5.
-     */
-    private static final int[] dayOfMonthOffset = {5, 0, 2};
-
-    private int getDayOfMonthOffset() {
-        return dayOfMonthOffset[month % 3];
-    }
-
     /**
      * Checks if the date is within the leap week.
      * 
@@ -415,7 +370,8 @@ public final class Symmetry010Date
 
     @Override
     Symmetry010Date resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
+        int day = Math.min(dayOfMonth, lengthOfMonth(newYear, newMonth));
+        return create(newYear, newMonth, day);
     }
 
     //-----------------------------------------------------------------------
@@ -435,7 +391,7 @@ public final class Symmetry010Date
     /**
      * Gets the era applicable at this date.
      * <p>
-     * The Symmetry454 calendar system uses {@link IsoEra}.
+     * The Symmetry010 calendar system uses {@link IsoEra}.
      *
      * @return the era applicable at this date, not null
      */
@@ -457,8 +413,14 @@ public final class Symmetry010Date
      */
     @Override
     public int lengthOfMonth() {
-        return this.isLeapYear() && this.month == MONTHS_IN_YEAR ? DAYS_IN_MONTH + 7 :
-               this.month % 3 == 2 ? DAYS_IN_MONTH_LONG : DAYS_IN_MONTH;
+        return lengthOfMonth(prolepticYear, month);
+    }
+
+    private static int lengthOfMonth(int prolepticYear, int month) {
+        if (INSTANCE.isLeapYear(prolepticYear) && month == 12) {
+            return DAYS_IN_MONTH_LEAP;
+        }
+        return month % 3 == 2 ? DAYS_IN_MONTH_LONG : DAYS_IN_MONTH;
     }
 
     /**
@@ -471,7 +433,7 @@ public final class Symmetry010Date
      */
     @Override
     public int lengthOfYear() {
-        return isLeapYear() ? DAYS_IN_YEAR_LONG : DAYS_IN_YEAR;
+        return isLeapYear() ? DAYS_IN_YEAR_LEAP : DAYS_IN_YEAR;
     }
 
     //-------------------------------------------------------------------------
@@ -482,30 +444,12 @@ public final class Symmetry010Date
 
     @Override
     public Symmetry010Date with(TemporalField field, long newValue) {
-        if (field instanceof ChronoField) {
-            if (newValue == 0) {
-                return this;
-            }
-            ChronoField f = (ChronoField) field;
-            getChronology().range(f).checkValidValue(newValue, f);
-            int nval = (int) newValue;
-            switch (f) {
-                case DAY_OF_MONTH:
-                    return create(prolepticYear, month, nval);
-                case DAY_OF_WEEK:
-                    int week = (this.dayOfYear - 1) / 7;
-                    int yd = 7 * week + nval;
-                    return ofYearDay(prolepticYear, yd);
-                default:
-                    break;
-            }
-        }
         return (Symmetry010Date) super.with(field, newValue);
     }
 
     @Override
-    Symmetry010Date withDayOfYear(int value) {
-        return ofYearDay(prolepticYear, value);
+    Symmetry010Date withDayOfMonth(int newValue) {
+        return (Symmetry010Date) plusDays(newValue - getDayOfMonth());
     }
 
     //-----------------------------------------------------------------------
@@ -543,21 +487,7 @@ public final class Symmetry010Date
 
     @Override
     public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        Symmetry010Date end = Symmetry010Date.from(endDateExclusive);
-        int years = Math.toIntExact(yearsUntil(end));
-        // Get to the same "whole" year.
-        AbstractDate sameYearEnd = plusYears(years);
-        int months = (int) sameYearEnd.monthsUntil(end);
-        int days = (int) sameYearEnd.plusMonths(months).daysUntil(end);
-        return getChronology().period(years, months, days);
-    }
-
-    @Override
-    long weeksUntil(AbstractDate end) {
-        Symmetry010Date endDate = Symmetry010Date.from(end);
-        long startWeek = this.getProlepticWeek() * 8L + this.getDayOfWeek();
-        long endWeek = endDate.getProlepticWeek() * 8L + endDate.getDayOfWeek();
-        return (endWeek - startWeek) / 8L;
+        return super.doUntil(Symmetry010Date.from(endDateExclusive));
     }
 
     //-----------------------------------------------------------------------
