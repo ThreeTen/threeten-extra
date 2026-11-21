@@ -443,22 +443,20 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     @Override
     public ValueRange range(ChronoField field) {
         switch (field) {
-            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
             case DAY_OF_WEEK:
+            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
+            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
                 return ValueRange.of(0, 1, 0, DAYS_IN_WEEK);
-            case ALIGNED_WEEK_OF_MONTH:
-                return ValueRange.of(0, 1, 0, WEEKS_IN_MONTH);
-            case ALIGNED_WEEK_OF_YEAR:
-                return ValueRange.of(0, 1, 0, WEEKS_IN_YEAR);
             case DAY_OF_MONTH:
                 return DAY_OF_MONTH_RANGE;
             case DAY_OF_YEAR:
                 return ChronoField.DAY_OF_YEAR.range();
             case EPOCH_DAY:
                 return EPOCH_DAY_RANGE;
-            case ERA:
-                return ERA_RANGE;
+            case ALIGNED_WEEK_OF_MONTH:
+                return ValueRange.of(0, 1, 0, WEEKS_IN_MONTH);
+            case ALIGNED_WEEK_OF_YEAR:
+                return ValueRange.of(0, 1, 0, WEEKS_IN_YEAR);
             case MONTH_OF_YEAR:
                 return MONTH_OF_YEAR_RANGE;
             case PROLEPTIC_MONTH:
@@ -466,6 +464,8 @@ public final class InternationalFixedChronology extends AbstractChronology imple
             case YEAR_OF_ERA:
             case YEAR:
                 return YEAR_RANGE;
+            case ERA:
+                return ERA_RANGE;
             default:
                 return field.range();
         }
@@ -489,5 +489,4 @@ public final class InternationalFixedChronology extends AbstractChronology imple
         long yearBefore = prolepticYear - 1;
         return (yearBefore / 4) - (yearBefore / 100) + (yearBefore / 400);
     }
-
 }

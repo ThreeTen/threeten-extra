@@ -56,7 +56,6 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.ValueRange;
 
 /**
  * A date in the Julian calendar system.
@@ -353,11 +352,6 @@ public final class JulianDate
     }
 
     @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        return ValueRange.of(1, month == 2 && !isLeapYear() ? 4 : 5);
-    }
-
-    @Override
     JulianDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
         return resolvePreviousValid(newYear, newMonth, dayOfMonth);
     }
@@ -441,7 +435,7 @@ public final class JulianDate
 
     @Override
     public JulianDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (amountToSubtract == Long.MIN_VALUE ? plus(Long.MAX_VALUE, unit).plus(1, unit) : plus(-amountToSubtract, unit));
+        return (JulianDate) super.minus(amountToSubtract, unit);
     }
 
     //-------------------------------------------------------------------------

@@ -40,9 +40,6 @@ import static org.threeten.extra.chrono.PaxChronology.DAYS_IN_MONTH;
 import static org.threeten.extra.chrono.PaxChronology.DAYS_IN_WEEK;
 import static org.threeten.extra.chrono.PaxChronology.DAYS_IN_YEAR;
 import static org.threeten.extra.chrono.PaxChronology.MONTHS_IN_YEAR;
-import static org.threeten.extra.chrono.PaxChronology.WEEKS_IN_LEAP_MONTH;
-import static org.threeten.extra.chrono.PaxChronology.WEEKS_IN_MONTH;
-import static org.threeten.extra.chrono.PaxChronology.WEEKS_IN_YEAR;
 
 import java.io.Serializable;
 import java.time.Clock;
@@ -61,7 +58,6 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.ValueRange;
 
 /**
  * A date in the Pax calendar system.
@@ -400,23 +396,8 @@ public final class PaxDate
     }
 
     @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        return ValueRange.of(1, month == MONTHS_IN_YEAR && isLeapYear() ? WEEKS_IN_LEAP_MONTH : WEEKS_IN_MONTH);
-    }
-
-    @Override
     PaxDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
         return resolvePreviousValid(newYear, newMonth, dayOfMonth);
-    }
-
-    @Override
-    public ValueRange range(TemporalField field) {
-        if (field == ChronoField.ALIGNED_WEEK_OF_YEAR) {
-            return ValueRange.of(1, WEEKS_IN_YEAR + (isLeapYear() ? 1 : 0));
-        } else if (field == ChronoField.MONTH_OF_YEAR) {
-            return ValueRange.of(1, MONTHS_IN_YEAR + (isLeapYear() ? 1 : 0));
-        }
-        return super.range(field);
     }
 
     /**
@@ -604,7 +585,7 @@ public final class PaxDate
 
     @Override
     public PaxDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (amountToSubtract == Long.MIN_VALUE ? plus(Long.MAX_VALUE, unit).plus(1, unit) : plus(-amountToSubtract, unit));
+        return (PaxDate) super.minus(amountToSubtract, unit);
     }
 
     //-------------------------------------------------------------------------

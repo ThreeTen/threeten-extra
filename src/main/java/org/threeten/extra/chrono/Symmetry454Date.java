@@ -601,18 +601,6 @@ public final class Symmetry454Date
         return until(Symmetry454Date.from(endExclusive), unit);
     }
 
-    /**
-     * Get the number of years from this date to the given day.
-     *
-     * @param end The end date.
-     * @return The number of years from this date to the given day.
-     */
-    long yearsUntil(Symmetry454Date end) {
-        long startYear = this.prolepticYear * 512L + this.getDayOfYear();
-        long endYear = end.prolepticYear * 512L + end.getDayOfYear();
-        return (endYear - startYear) / 512L;
-    }
-
     @Override
     public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
         Symmetry454Date end = Symmetry454Date.from(endDateExclusive);
@@ -630,14 +618,6 @@ public final class Symmetry454Date
         long startWeek = this.getProlepticWeek() * 8L + this.getDayOfWeek();
         long endWeek = endDate.getProlepticWeek() * 8L + endDate.getDayOfWeek();
         return (endWeek - startWeek) / 8L;
-    }
-
-    @Override
-    long monthsUntil(AbstractDate end) {
-        Symmetry454Date date = Symmetry454Date.from(end);
-        long monthStart = this.getProlepticMonth() * 64L + this.getDayOfMonth();
-        long monthEnd = date.getProlepticMonth() * 64L + date.getDayOfMonth();
-        return (monthEnd - monthStart) / 64L;
     }
 
     //-----------------------------------------------------------------------

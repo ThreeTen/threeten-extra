@@ -542,6 +542,11 @@ public class TestInternationalFixedChronology {
             {2012, 1, 23, DAY_OF_YEAR, ValueRange.of(1, 366)},
             // Leap Day is still in same year, so (1 to 13) in leap year
             {2012, 1, 23, MONTH_OF_YEAR, ValueRange.of(1, 13)},
+            {2012, 1, 23, EPOCH_DAY, ValueRange.of(-719_162, 1_000_001 * 365L + 242_500 - 719_528)},
+            {2012, 1, 23, ERA, ValueRange.of(1, 1)},
+            {2012, 1, 23, PROLEPTIC_MONTH, ValueRange.of(13, 1_000_000 * 13L + 12)},
+            {2012, 1, 23, YEAR, ValueRange.of(1, 1_000_000)},
+            {2012, 1, 23, YEAR_OF_ERA, ValueRange.of(1, 1_000_000)},
             // Leap Day/Year Day in own months, so (0 to 0) or (1 to 7)
             {2012, 6, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 0)},
             {2012, 13, 29, ALIGNED_DAY_OF_WEEK_IN_MONTH, ValueRange.of(0, 0)},

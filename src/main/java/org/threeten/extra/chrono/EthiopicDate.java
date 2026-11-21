@@ -372,7 +372,7 @@ public final class EthiopicDate
 
     @Override
     public EthiopicDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (amountToSubtract == Long.MIN_VALUE ? plus(Long.MAX_VALUE, unit).plus(1, unit) : plus(-amountToSubtract, unit));
+        return (EthiopicDate) super.minus(amountToSubtract, unit);
     }
 
     //-------------------------------------------------------------------------

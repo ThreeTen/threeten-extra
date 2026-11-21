@@ -38,11 +38,8 @@ import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_WEE
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_YEAR;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAY_OF_MONTH_RANGE;
-import static org.threeten.extra.chrono.InternationalFixedChronology.DAY_OF_YEAR_LEAP_RANGE;
-import static org.threeten.extra.chrono.InternationalFixedChronology.DAY_OF_YEAR_NORMAL_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.EMPTY_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.EPOCH_DAY_RANGE;
-import static org.threeten.extra.chrono.InternationalFixedChronology.ERA_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.INSTANCE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.InternationalFixedChronology.MONTH_OF_YEAR_RANGE;
@@ -67,7 +64,6 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.UnsupportedTemporalTypeException;
 import java.time.temporal.ValueRange;
 
 /**
@@ -452,38 +448,20 @@ public final class InternationalFixedDate
 
     //-----------------------------------------------------------------------
     @Override
-    public ValueRange range(TemporalField field) {
-        if (field instanceof ChronoField) {
-            if (isSupported(field)) {
-                // day 29 is treated as being outside the normal week
-                ChronoField f = (ChronoField) field;
-                switch (f) {
-                    case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-                    case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                    case DAY_OF_WEEK:
-                        return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, DAYS_IN_WEEK);
-                    case ALIGNED_WEEK_OF_MONTH:
-                        return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_MONTH);
-                    case ALIGNED_WEEK_OF_YEAR:
-                        return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_YEAR);
-                    case DAY_OF_MONTH:
-                        return ValueRange.of(1, lengthOfMonth());
-                    case DAY_OF_YEAR:
-                        return isLeapYear ? DAY_OF_YEAR_LEAP_RANGE : DAY_OF_YEAR_NORMAL_RANGE;
-                    case EPOCH_DAY:
-                        return EPOCH_DAY_RANGE;
-                    case ERA:
-                        return ERA_RANGE;
-                    case MONTH_OF_YEAR:
-                        return MONTH_OF_YEAR_RANGE;
-                    default:
-                        break;
-                }
-            } else {
-                throw new UnsupportedTemporalTypeException("Unsupported field: " + field);
-            }
+    ValueRange rangeChrono(ChronoField field) {
+        switch (field) {
+            // day 29 is treated as being outside the normal week, but is a normal day-of-month, month and day-of-year
+            case DAY_OF_WEEK:
+            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
+            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
+                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, DAYS_IN_WEEK);
+            case ALIGNED_WEEK_OF_MONTH:
+                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_MONTH);
+            case ALIGNED_WEEK_OF_YEAR:
+                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_YEAR);
+            default:
+                return super.rangeChrono(field);
         }
-        return super.range(field);
     }
 
     @Override
@@ -629,7 +607,7 @@ public final class InternationalFixedDate
             return this;
         }
         if (weeks % WEEKS_IN_MONTH == 0) {
-            return plusMonths(weeks / WEEKS_IN_MONTH);
+            return (InternationalFixedDate) plusMonths(weeks / WEEKS_IN_MONTH);
         }
         long calcEm = Math.addExact(getProlepticWeek(), weeks);
         int newYear = Math.toIntExact(Math.floorDiv(calcEm, WEEKS_IN_YEAR));
@@ -638,29 +616,6 @@ public final class InternationalFixedDate
         int newDay = 1 + ((newWeek * DAYS_IN_WEEK + 8 +
                 (isLeapDay ? 0 : isYearDay ? -1 : (day - 1) % DAYS_IN_WEEK) - 1) % DAYS_IN_MONTH);
         return create(newYear, newMonth, newDay);
-    }
-
-    @Override
-    InternationalFixedDate plusMonths(long months) {
-        if (months == 0) {
-            return this;
-        }
-        if (months % MONTHS_IN_YEAR == 0) {
-            return plusYears(months / MONTHS_IN_YEAR);
-        }
-        int newMonth = (int) Math.addExact(getProlepticMonth(), months);
-        int newYear = newMonth / MONTHS_IN_YEAR;
-        newMonth = 1 + (newMonth % MONTHS_IN_YEAR);
-        return resolvePreviousValid(newYear, newMonth, day);
-    }
-
-    @Override
-    InternationalFixedDate plusYears(long yearsToAdd) {
-        if (yearsToAdd == 0) {
-            return this;
-        }
-        int newYear = YEAR_RANGE.checkValidIntValue(Math.addExact(prolepticYear, yearsToAdd), ChronoField.YEAR);
-        return resolvePreviousValid(newYear, month, day);
     }
 
     @Override
@@ -712,7 +667,7 @@ public final class InternationalFixedDate
         InternationalFixedDate end = InternationalFixedDate.from(endDateExclusive);
         int years = Math.toIntExact(yearsUntil(end));
         // Get to the same "whole" year.
-        InternationalFixedDate sameYearEnd = plusYears(years);
+        AbstractDate sameYearEnd = plusYears(years);
         int months = (int) sameYearEnd.monthsUntil(end);
         int days = (int) sameYearEnd.plusMonths(months).daysUntil(end);
 
@@ -745,15 +700,6 @@ public final class InternationalFixedDate
         return (endWeek - startWeek - offset) / 8L;
     }
 
-    @Override
-    long monthsUntil(AbstractDate end) {
-        InternationalFixedDate date = InternationalFixedDate.from(end);
-        long monthStart = this.getProlepticMonth() * 32L + this.getDayOfMonth();
-        long monthEnd = date.getProlepticMonth() * 32L + date.getDayOfMonth();
-
-        return (monthEnd - monthStart) / 32L;
-    }
-
     //-----------------------------------------------------------------------
     @Override
     public long toEpochDay() {
@@ -781,5 +727,4 @@ public final class InternationalFixedDate
                 .append(this.day)
                 .toString();
     }
-
 }

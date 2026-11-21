@@ -583,24 +583,12 @@ public final class Symmetry010Date
         return until(Symmetry010Date.from(endExclusive), unit);
     }
 
-    /**
-     * Get the number of years from this date to the given day.
-     *
-     * @param end The end date.
-     * @return The number of years from this date to the given day.
-     */
-    long yearsUntil(Symmetry010Date end) {
-        long startYear = this.prolepticYear * 512L + this.getDayOfYear();
-        long endYear = end.prolepticYear * 512L + end.getDayOfYear();
-        return (endYear - startYear) / 512L;
-    }
-
     @Override
     public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
         Symmetry010Date end = Symmetry010Date.from(endDateExclusive);
         int years = Math.toIntExact(yearsUntil(end));
         // Get to the same "whole" year.
-        Symmetry010Date sameYearEnd = (Symmetry010Date) plusYears(years);
+        AbstractDate sameYearEnd = plusYears(years);
         int months = (int) sameYearEnd.monthsUntil(end);
         int days = (int) sameYearEnd.plusMonths(months).daysUntil(end);
         return getChronology().period(years, months, days);
@@ -612,14 +600,6 @@ public final class Symmetry010Date
         long startWeek = this.getProlepticWeek() * 8L + this.getDayOfWeek();
         long endWeek = endDate.getProlepticWeek() * 8L + endDate.getDayOfWeek();
         return (endWeek - startWeek) / 8L;
-    }
-
-    @Override
-    long monthsUntil(AbstractDate end) {
-        Symmetry010Date date = Symmetry010Date.from(end);
-        long monthStart = this.getProlepticMonth() * 64L + this.getDayOfMonth();
-        long monthEnd = date.getProlepticMonth() * 64L + date.getDayOfMonth();
-        return (monthEnd - monthStart) / 64L;
     }
 
     //-----------------------------------------------------------------------
