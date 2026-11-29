@@ -41,13 +41,10 @@ import static org.threeten.extra.chrono.Symmetry454Chronology.DAYS_IN_YEAR_LONG;
 import static org.threeten.extra.chrono.Symmetry454Chronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.DAY_OF_MONTH_RANGE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.DAY_OF_YEAR_RANGE;
-import static org.threeten.extra.chrono.Symmetry454Chronology.EPOCH_DAY_RANGE;
-import static org.threeten.extra.chrono.Symmetry454Chronology.ERA_RANGE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.INSTANCE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry454Chronology.MONTH_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.WEEKS_IN_MONTH;
-import static org.threeten.extra.chrono.Symmetry454Chronology.WEEKS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry454Chronology.YEAR_RANGE;
 
 import java.io.Serializable;
@@ -68,8 +65,6 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.UnsupportedTemporalTypeException;
-import java.time.temporal.ValueRange;
 
 /**
  * A date in the Symmetry454 calendar system.
@@ -380,31 +375,6 @@ public final class Symmetry454Date
         return MONTHS_IN_YEAR;
     }
 
-    @Override
-    int getAlignedDayOfWeekInMonth() {
-        return getDayOfWeek();
-    }
-
-    @Override
-    int getAlignedDayOfWeekInYear() {
-        return getDayOfWeek();
-    }
-
-    @Override
-    int getAlignedWeekOfMonth() {
-        return ((day - 1) / DAYS_IN_WEEK) + 1;
-    }
-
-    @Override
-    int getAlignedWeekOfYear() {
-        return ((dayOfYear - 1) / DAYS_IN_WEEK) + 1;
-    }
-
-    @Override
-    int getDayOfWeek() {
-        return ((day - 1) % DAYS_IN_WEEK) + 1;
-    }
-
     long getProlepticWeek() {
         return getProlepticMonth() * WEEKS_IN_MONTH + ((getDayOfMonth() - 1) / DAYS_IN_WEEK) - 1;
     }
@@ -416,47 +386,6 @@ public final class Symmetry454Date
      */
     public boolean isLeapWeek() {
         return isLeapYear() && this.dayOfYear > DAYS_IN_YEAR;
-    }
-
-    //-----------------------------------------------------------------------
-    @Override
-    public ValueRange range(TemporalField field) {
-        if (field instanceof ChronoField) {
-            if (isSupported(field)) {
-                ChronoField f = (ChronoField) field;
-                switch (f) {
-                    case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-                    case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                    case DAY_OF_WEEK:
-                        return ValueRange.of(1, DAYS_IN_WEEK);
-                    case ALIGNED_WEEK_OF_MONTH:
-                        return ValueRange.of(1, WEEKS_IN_MONTH + (isLongMonth() ? 1 : 0));
-                    case ALIGNED_WEEK_OF_YEAR:
-                        return ValueRange.of(1, WEEKS_IN_YEAR + (isLeapYear() ? 1 : 0));
-                    case DAY_OF_MONTH:
-                        return ValueRange.of(1, lengthOfMonth());
-                    case DAY_OF_YEAR:
-                        return ValueRange.of(1, lengthOfYear());
-                    case EPOCH_DAY:
-                        return EPOCH_DAY_RANGE;
-                    case ERA:
-                        return ERA_RANGE;
-                    case MONTH_OF_YEAR:
-                        return MONTH_OF_YEAR_RANGE;
-                    default:
-                        break;
-                }
-            } else {
-                throw new UnsupportedTemporalTypeException("Unsupported field: " + field);
-            }
-        }
-        return super.range(field);
-    }
-
-    @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        // never invoked
-        return ValueRange.of(1, WEEKS_IN_MONTH);
     }
 
     @Override

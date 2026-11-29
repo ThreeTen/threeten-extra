@@ -31,6 +31,10 @@
  */
 package org.threeten.extra.chrono;
 
+import static java.time.temporal.ChronoField.DAY_OF_MONTH;
+import static java.time.temporal.ChronoField.DAY_OF_YEAR;
+import static java.time.temporal.ChronoField.EPOCH_DAY;
+import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_0001_TO_1970;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_MONTH;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_MONTH_LONG;
@@ -41,12 +45,9 @@ import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_IN_YEAR_LONG;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_MONTH_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_YEAR_RANGE;
-import static org.threeten.extra.chrono.Symmetry010Chronology.EPOCH_DAY_RANGE;
-import static org.threeten.extra.chrono.Symmetry010Chronology.ERA_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.INSTANCE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.MONTH_OF_YEAR_RANGE;
-import static org.threeten.extra.chrono.Symmetry010Chronology.WEEKS_IN_MONTH;
 import static org.threeten.extra.chrono.Symmetry010Chronology.WEEKS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.YEAR_RANGE;
 
@@ -68,8 +69,6 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.UnsupportedTemporalTypeException;
-import java.time.temporal.ValueRange;
 
 /**
  * A date in the Symmetry010 calendar system.
@@ -216,7 +215,7 @@ public final class Symmetry010Date
         if (temporal instanceof Symmetry010Date) {
             return (Symmetry010Date) temporal;
         }
-        return Symmetry010Date.ofEpochDay(temporal.getLong(ChronoField.EPOCH_DAY));
+        return Symmetry010Date.ofEpochDay(temporal.getLong(EPOCH_DAY));
     }
 
     //-----------------------------------------------------------------------
@@ -235,7 +234,7 @@ public final class Symmetry010Date
      */
     static Symmetry010Date ofYearDay(int prolepticYear, int dayOfYear) {
         YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
-        DAY_OF_YEAR_RANGE.checkValidValue(dayOfYear, ChronoField.DAY_OF_YEAR);
+        DAY_OF_YEAR_RANGE.checkValidValue(dayOfYear, DAY_OF_YEAR);
         boolean leap = INSTANCE.isLeapYear(prolepticYear);
         if (dayOfYear > DAYS_IN_YEAR && !leap) {
             throw new DateTimeException("Invalid date 'DayOfYear " + dayOfYear + "' as '" + prolepticYear + "' is not a leap year");
@@ -317,8 +316,8 @@ public final class Symmetry010Date
      */
     static Symmetry010Date create(int prolepticYear, int month, int dayOfMonth) {
         YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
-        MONTH_OF_YEAR_RANGE.checkValidValue(month, ChronoField.MONTH_OF_YEAR);
-        DAY_OF_MONTH_RANGE.checkValidValue(dayOfMonth, ChronoField.DAY_OF_MONTH);
+        MONTH_OF_YEAR_RANGE.checkValidValue(month, MONTH_OF_YEAR);
+        DAY_OF_MONTH_RANGE.checkValidValue(dayOfMonth, DAY_OF_MONTH);
 
         if (dayOfMonth > DAYS_IN_MONTH) {
             if (month == MONTHS_IN_YEAR) {
@@ -412,47 +411,6 @@ public final class Symmetry010Date
      */
     public boolean isLeapWeek() {
         return isLeapYear() && this.dayOfYear > DAYS_IN_YEAR;
-    }
-
-    //-----------------------------------------------------------------------
-    @Override
-    public ValueRange range(TemporalField field) {
-        if (field instanceof ChronoField) {
-            if (isSupported(field)) {
-                ChronoField f = (ChronoField) field;
-                switch (f) {
-                    case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-                    case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                    case DAY_OF_WEEK:
-                        return ValueRange.of(1, DAYS_IN_WEEK);
-                    case ALIGNED_WEEK_OF_MONTH:
-                        return ValueRange.of(1, lengthOfMonth() / DAYS_IN_WEEK);
-                    case ALIGNED_WEEK_OF_YEAR:
-                        return ValueRange.of(1, WEEKS_IN_YEAR + (isLeapYear() ? 1 : 0));
-                    case DAY_OF_MONTH:
-                        return ValueRange.of(1, lengthOfMonth());
-                    case DAY_OF_YEAR:
-                        return ValueRange.of(1, lengthOfYear());
-                    case EPOCH_DAY:
-                        return EPOCH_DAY_RANGE;
-                    case ERA:
-                        return ERA_RANGE;
-                    case MONTH_OF_YEAR:
-                        return MONTH_OF_YEAR_RANGE;
-                    default:
-                        break;
-                }
-            } else {
-                throw new UnsupportedTemporalTypeException("Unsupported field: " + field);
-            }
-        }
-        return super.range(field);
-    }
-
-    @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        // never invoked
-        return ValueRange.of(1, WEEKS_IN_MONTH);
     }
 
     @Override

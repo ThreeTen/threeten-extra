@@ -110,7 +110,7 @@ abstract class AbstractDate
 
     //-----------------------------------------------------------------------
     @Override
-    public ValueRange range(TemporalField field) {
+    public final ValueRange range(TemporalField field) {
         if (field instanceof ChronoField) {
             if (isSupported(field)) {
                 return rangeChrono((ChronoField) field);
