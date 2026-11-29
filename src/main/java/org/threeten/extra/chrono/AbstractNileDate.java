@@ -31,8 +31,6 @@
  */
 package org.threeten.extra.chrono;
 
-import java.time.temporal.ValueRange;
-
 /**
  * A date in one of the Nile river calendar systems.
  *
@@ -64,11 +62,6 @@ abstract class AbstractNileDate
     @Override
     int lengthOfYearInMonths() {
         return 13;
-    }
-
-    @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        return ValueRange.of(1, getMonth() == 13 ? 1 : 5);
     }
 
     //-----------------------------------------------------------------------

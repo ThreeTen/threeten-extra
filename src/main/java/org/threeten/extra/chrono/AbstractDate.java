@@ -58,6 +58,8 @@ import org.jspecify.annotations.Nullable;
  */
 abstract class AbstractDate
         implements ChronoLocalDate {
+    // although this could be defined using a self type, doing so would make it more likely that
+    // essential method overrides would be missed
 
     private static final long MIN_EPOCH_DAY = LocalDate.MIN.toEpochDay();
     private static final long MAX_EPOCH_DAY = LocalDate.MAX.toEpochDay();
@@ -100,8 +102,6 @@ abstract class AbstractDate
         return 12;
     }
 
-    abstract ValueRange rangeAlignedWeekOfMonth();
-
     abstract AbstractDate resolvePrevious(int newYear, int newMonth, int dayOfMonth);
 
     AbstractDate resolveEpochDay(long epochDay) {
@@ -110,7 +110,7 @@ abstract class AbstractDate
 
     //-----------------------------------------------------------------------
     @Override
-    public ValueRange range(TemporalField field) {
+    public final ValueRange range(TemporalField field) {
         if (field instanceof ChronoField) {
             if (isSupported(field)) {
                 return rangeChrono((ChronoField) field);
@@ -123,15 +123,39 @@ abstract class AbstractDate
     ValueRange rangeChrono(ChronoField field) {
         switch (field) {
             case DAY_OF_MONTH:
-                return ValueRange.of(1, lengthOfMonth());
+                return rangeDayOfMonth();
             case DAY_OF_YEAR:
-                return ValueRange.of(1, lengthOfYear());
+                return rangeDayOfYear();
             case ALIGNED_WEEK_OF_MONTH:
                 return rangeAlignedWeekOfMonth();
+            case ALIGNED_WEEK_OF_YEAR:
+                return rangeAlignedWeekOfYear();
+            case MONTH_OF_YEAR:
+                return rangeMonthOfYear();
             default:
                 break;
         }
         return getChronology().range(field);
+    }
+
+    ValueRange rangeDayOfMonth() {
+        return ValueRange.of(1, lengthOfMonth());
+    }
+
+    ValueRange rangeDayOfYear() {
+        return ValueRange.of(1, lengthOfYear());
+    }
+
+    ValueRange rangeAlignedWeekOfMonth() {
+        return ValueRange.of(1, (lengthOfMonth() + lengthOfWeek() - 1) / lengthOfWeek());
+    }
+
+    ValueRange rangeAlignedWeekOfYear() {
+        return ValueRange.of(1, (lengthOfYear() + lengthOfWeek() - 1) / lengthOfWeek());
+    }
+
+    ValueRange rangeMonthOfYear() {
+        return ValueRange.of(1, lengthOfYearInMonths());
     }
 
     //-----------------------------------------------------------------------
@@ -206,6 +230,7 @@ abstract class AbstractDate
     public AbstractDate with(TemporalField field, long newValue) {
         if (field instanceof ChronoField) {
             ChronoField f = (ChronoField) field;
+            // always check outer range for the field, actual range may be checked later
             getChronology().range(f).checkValidValue(newValue, f);
             int nvalue = (int) newValue;
             switch (f) {
@@ -243,6 +268,7 @@ abstract class AbstractDate
         return field.adjustInto(this, newValue);
     }
 
+    //-------------------------------------------------------------------------
     @Override
     public AbstractDate plus(long amountToAdd, TemporalUnit unit) {
         if (unit instanceof ChronoUnit) {
@@ -272,34 +298,33 @@ abstract class AbstractDate
         return unit.addTo(this, amountToAdd);
     }
 
-    AbstractDate plusYears(long yearsToAdd) {
-        if (yearsToAdd == 0) {
+    AbstractDate plusDays(long days) {
+        if (days == 0) {
             return this;
         }
-        int newYear = YEAR.checkValidIntValue(Math.addExact(getProlepticYear(), yearsToAdd));
-        return resolvePrevious(newYear, getMonth(), getDayOfMonth());
-    }
-
-    AbstractDate plusMonths(long months) {
-        if (months == 0) {
-            return this;
-        }
-        long curEm = getProlepticMonth();
-        long calcEm = Math.addExact(curEm, months);
-        int newYear = Math.toIntExact(Math.floorDiv(calcEm, lengthOfYearInMonths()));
-        int newMonth = (int) (Math.floorMod(calcEm, lengthOfYearInMonths()) + 1);
-        return resolvePrevious(newYear, newMonth, getDayOfMonth());
+        return resolveEpochDay(Math.addExact(toEpochDay(), days));
     }
 
     AbstractDate plusWeeks(long amountToAdd) {
         return plusDays(Math.multiplyExact(amountToAdd, lengthOfWeek()));
     }
 
-    AbstractDate plusDays(long days) {
-        if (days == 0) {
+    AbstractDate plusMonths(long months) {
+        if (months == 0) {
             return this;
         }
-        return resolveEpochDay(Math.addExact(toEpochDay(), days));
+        long newProlepticMonth = Math.addExact(getProlepticMonth(), months);
+        int newYear = getChronology().range(YEAR).checkValidIntValue(Math.floorDiv(newProlepticMonth, lengthOfYearInMonths()), YEAR);
+        int newMonth = (int) (Math.floorMod(newProlepticMonth, lengthOfYearInMonths()) + 1);
+        return resolvePrevious(newYear, newMonth, getDayOfMonth());
+    }
+
+    AbstractDate plusYears(long yearsToAdd) {
+        if (yearsToAdd == 0) {
+            return this;
+        }
+        int newYear = getChronology().range(YEAR).checkValidIntValue(Math.addExact(getProlepticYear(), yearsToAdd), YEAR);
+        return resolvePrevious(newYear, getMonth(), getDayOfMonth());
     }
 
     //-------------------------------------------------------------------------
@@ -330,10 +355,6 @@ abstract class AbstractDate
         return unit.between(this, end);
     }
 
-    long yearsUntil(AbstractDate end) {
-        return monthsUntil(end) / lengthOfYearInMonths();
-    }
-
     long daysUntil(ChronoLocalDate end) {
         return end.toEpochDay() - toEpochDay();  // no overflow
     }
@@ -346,6 +367,10 @@ abstract class AbstractDate
         long packed1 = getProlepticMonth() * 256L + getDayOfMonth();  // no overflow
         long packed2 = end.getProlepticMonth() * 256L + end.getDayOfMonth();  // no overflow
         return (packed2 - packed1) / 256L;
+    }
+
+    long yearsUntil(AbstractDate end) {
+        return monthsUntil(end) / lengthOfYearInMonths();
     }
 
     ChronoPeriod doUntil(AbstractDate end) {
@@ -415,5 +440,4 @@ abstract class AbstractDate
                 .append(getDayOfMonth() < 10 ? "-0" : "-").append(getDayOfMonth());
         return buf.toString();
     }
-
 }

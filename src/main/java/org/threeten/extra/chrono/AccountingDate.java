@@ -54,9 +54,7 @@ import java.time.temporal.TemporalAmount;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
-import java.time.temporal.ValueRange;
 import java.util.Objects;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -379,11 +377,6 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
     }
 
     @Override
-    ValueRange rangeAlignedWeekOfMonth() {
-        return ValueRange.of(1, (lengthOfMonth() - 1) / DAYS_IN_WEEK + 1);
-    }
-
-    @Override
     AccountingDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
         return resolvePreviousValid(chronology, newYear, newMonth, dayOfMonth);
     }
@@ -441,7 +434,7 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
 
     @Override
     public AccountingDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (amountToSubtract == Long.MIN_VALUE ? plus(Long.MAX_VALUE, unit).plus(1, unit) : plus(-amountToSubtract, unit));
+        return (AccountingDate) super.minus(amountToSubtract, unit);
     }
 
     //-------------------------------------------------------------------------

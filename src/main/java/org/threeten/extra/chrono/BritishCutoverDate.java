@@ -335,37 +335,12 @@ public final class BritishCutoverDate
     }
 
     @Override
-    public ValueRange rangeChrono(ChronoField field) {
-        switch (field) {
-            case DAY_OF_MONTH:
-                // short length, but value range still 1 to 30
-                if (isCutoverMonth()) {
-                    return ValueRange.of(1, 30);
-                }
-                return ValueRange.of(1, lengthOfMonth());
-            case DAY_OF_YEAR:
-                // 1 to 355 in cutover year, otherwise 1 to 365/366
-                return ValueRange.of(1, lengthOfYear());
-            case ALIGNED_WEEK_OF_MONTH:
-                // 1 to 3 in cutover month, otherwise 1 to 4/5
-                return rangeAlignedWeekOfMonth();
-            case ALIGNED_WEEK_OF_YEAR:
-                // 1 to 51 in cutover year, otherwise 1 to 53
-                if (isCutoverYear()) {
-                    return ValueRange.of(1, 51);
-                }
-                return ChronoField.ALIGNED_WEEK_OF_YEAR.range();
-            default:
-                return getChronology().range(field);
-        }
-    }
-
-    @Override
-    ValueRange rangeAlignedWeekOfMonth() {
+    ValueRange rangeDayOfMonth() {
+        // short length, but value range still 1 to 30
         if (isCutoverMonth()) {
-            return ValueRange.of(1, 3);
+            return ValueRange.of(1, 30);
         }
-        return ValueRange.of(1, getMonth() == 2 && !isLeapYear() ? 4 : 5);
+        return ValueRange.of(1, lengthOfMonth());
     }
 
     @Override
@@ -487,7 +462,7 @@ public final class BritishCutoverDate
 
     @Override
     public BritishCutoverDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (amountToSubtract == Long.MIN_VALUE ? plus(Long.MAX_VALUE, unit).plus(1, unit) : plus(-amountToSubtract, unit));
+        return (BritishCutoverDate) super.minus(amountToSubtract, unit);
     }
 
     //-------------------------------------------------------------------------
