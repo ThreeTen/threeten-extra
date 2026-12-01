@@ -1100,6 +1100,18 @@ public class TestBritishCutoverChronology {
     }
 
     @Test
+    public void test_until_roundTrip_bothDirections() {
+        long base = LocalDate.of(1752, 8, 1).toEpochDay();
+        for (int s = 0; s < 250; s++) {
+            BritishCutoverDate start = BritishCutoverDate.ofEpochDay(base + s);
+            for (int i = -400; i <= 400; i++) {
+                BritishCutoverDate end = BritishCutoverDate.ofEpochDay(base + s + i);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+            }
+        }
+    }
+
+    @Test
     public void test_until_TemporalUnit_unsupported() {
         BritishCutoverDate start = BritishCutoverDate.of(2012, 6, 30);
         BritishCutoverDate end = BritishCutoverDate.of(2012, 7, 1);

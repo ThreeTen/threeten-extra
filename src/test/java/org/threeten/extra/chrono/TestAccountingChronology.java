@@ -65,6 +65,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.Period;
+import java.time.chrono.ChronoPeriod;
 import java.time.chrono.Era;
 import java.time.chrono.IsoEra;
 import java.time.temporal.TemporalAdjusters;
@@ -724,6 +725,65 @@ public class TestAccountingChronology {
         AccountingDate start = INSTANCE.date(year1, month1, dom1);
         AccountingDate end = INSTANCE.date(year2, month2, dom2);
         assertEquals(expected, start.until(end, unit));
+    }
+
+    private static void assertUntil(AccountingDate start, AccountingDate end, int years, int months, int days) {
+        ChronoPeriod expected = INSTANCE.period(years, months, days);
+        assertEquals(expected, start.until(end), start + " -> " + end);
+        assertEquals(end, start.plus(expected), start + " -> " + end);
+    }
+
+    // 13 months of 28 days; 2012 is a leap year, so month 13 has 35 days
+    @Test
+    public void test_until_period_branches() {
+        // same month
+        assertUntil(INSTANCE.date(2011, 1, 10), INSTANCE.date(2011, 1, 20), 0, 0, 10);
+        assertUntil(INSTANCE.date(2011, 1, 20), INSTANCE.date(2011, 1, 10), 0, 0, -10);
+        // forward, end day >= start day
+        assertUntil(INSTANCE.date(2011, 1, 10), INSTANCE.date(2011, 3, 20), 0, 2, 10);
+        assertUntil(INSTANCE.date(2012, 12, 28), INSTANCE.date(2012, 13, 35), 0, 1, 7);
+        // forward, end day < start day, so one fewer month
+        assertUntil(INSTANCE.date(2011, 1, 20), INSTANCE.date(2011, 3, 10), 0, 1, 18);
+        // backward, end day < start day
+        assertUntil(INSTANCE.date(2011, 3, 20), INSTANCE.date(2011, 1, 10), 0, -2, -10);
+        // backward, end day == start day
+        assertUntil(INSTANCE.date(2011, 3, 10), INSTANCE.date(2011, 2, 10), 0, -1, 0);
+        // backward, end day > start day, so one fewer month
+        assertUntil(INSTANCE.date(2012, 3, 10), INSTANCE.date(2012, 1, 20), 0, -1, -18);
+        // backward, start day clamped when subtracting the month
+        assertUntil(INSTANCE.date(2012, 13, 35), INSTANCE.date(2012, 12, 28), 0, -1, 0);
+        assertUntil(INSTANCE.date(2012, 13, 35), INSTANCE.date(2012, 12, 20), 0, -1, -8);
+        // across years (13 months per year)
+        assertUntil(INSTANCE.date(2011, 2, 10), INSTANCE.date(2013, 1, 20), 1, 12, 10);
+        assertUntil(INSTANCE.date(2013, 1, 20), INSTANCE.date(2011, 2, 10), -1, -12, -10);
+        assertUntil(INSTANCE.date(2013, 1, 10), INSTANCE.date(2011, 2, 20), -1, -11, -18);
+    }
+
+    @Test
+    public void test_until_forwardPeriod_roundTrip() {
+        for (int month = 1; month <= 13; month++) {
+            for (int day = 25; day <= 28; day++) {
+                AccountingDate start = INSTANCE.date(2012, month, day);
+                for (int i = 0; i < 400; i++) {
+                    AccountingDate end = start.plus(i, DAYS);
+                    assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void test_until_backwardPeriod_roundTrip() {
+        for (int month = 1; month <= 12; month++) {
+            AccountingDate first = INSTANCE.date(2012, month, 1);
+            for (int day = first.lengthOfMonth() - 3; day <= first.lengthOfMonth(); day++) {
+                AccountingDate start = INSTANCE.date(2012, month, day);
+                for (int i = 0; i < 400; i++) {
+                    AccountingDate end = start.minus(i, DAYS);
+                    assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+                }
+            }
+        }
     }
 
     @Test

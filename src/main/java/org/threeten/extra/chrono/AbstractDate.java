@@ -375,15 +375,15 @@ abstract class AbstractDate
 
     ChronoPeriod doUntil(AbstractDate end) {
         long totalMonths = end.getProlepticMonth() - this.getProlepticMonth();  // safe
-        int days = end.getDayOfMonth() - this.getDayOfMonth();
-        if (totalMonths > 0 && days < 0) {
+        int dayDiff = end.getDayOfMonth() - this.getDayOfMonth();
+        if (totalMonths > 0 && dayDiff < 0) {
             totalMonths--;
-            AbstractDate calcDate = this.plusMonths(totalMonths);
-            days = (int) (end.toEpochDay() - calcDate.toEpochDay());  // safe
-        } else if (totalMonths < 0 && days > 0) {
+        } else if (totalMonths < 0 && dayDiff > 0) {
             totalMonths++;
-            days -= end.lengthOfMonth();
         }
+        // residual days are measured from the real result of adding the months, as that may be clamped
+        // or span irregular days-of-month
+        int days = (int) (end.toEpochDay() - this.plusMonths(totalMonths).toEpochDay());  // safe
         long years = totalMonths / lengthOfYearInMonths();  // safe
         int months = (int) (totalMonths % lengthOfYearInMonths());  // safe
         return getChronology().period(Math.toIntExact(years), months, days);

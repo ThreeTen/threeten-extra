@@ -65,6 +65,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.Period;
+import java.time.chrono.ChronoPeriod;
 import java.time.chrono.Chronology;
 import java.time.chrono.Era;
 import java.time.temporal.TemporalAdjusters;
@@ -734,6 +735,61 @@ public class TestEthiopicChronology {
         EthiopicDate start = EthiopicDate.of(year1, month1, dom1);
         EthiopicDate end = EthiopicDate.of(year2, month2, dom2);
         assertEquals(expected, start.until(end, unit));
+    }
+
+    private static void assertUntil(EthiopicDate start, EthiopicDate end, int years, int months, int days) {
+        ChronoPeriod expected = EthiopicChronology.INSTANCE.period(years, months, days);
+        assertEquals(expected, start.until(end), start + " -> " + end);
+        assertEquals(end, start.plus(expected), start + " -> " + end);
+    }
+
+    // 2007 is a leap year (month 13 has 6 days), 2006 and 2008 are not (5 days)
+    @Test
+    public void test_until_period_branches() {
+        // same month
+        assertUntil(EthiopicDate.of(2007, 1, 10), EthiopicDate.of(2007, 1, 20), 0, 0, 10);
+        assertUntil(EthiopicDate.of(2007, 1, 20), EthiopicDate.of(2007, 1, 10), 0, 0, -10);
+        // forward, end day >= start day
+        assertUntil(EthiopicDate.of(2007, 1, 10), EthiopicDate.of(2007, 3, 20), 0, 2, 10);
+        // forward, end day < start day, so one fewer month
+        assertUntil(EthiopicDate.of(2007, 1, 20), EthiopicDate.of(2007, 3, 10), 0, 1, 20);
+        assertUntil(EthiopicDate.of(2007, 12, 30), EthiopicDate.of(2007, 13, 6), 0, 0, 6);
+        assertUntil(EthiopicDate.of(2007, 1, 30), EthiopicDate.of(2007, 13, 5), 0, 11, 5);
+        // backward, end day < start day
+        assertUntil(EthiopicDate.of(2007, 3, 20), EthiopicDate.of(2007, 1, 10), 0, -2, -10);
+        // backward, end day == start day
+        assertUntil(EthiopicDate.of(2007, 3, 10), EthiopicDate.of(2007, 2, 10), 0, -1, 0);
+        // backward, end day > start day, so one fewer month
+        assertUntil(EthiopicDate.of(2007, 3, 10), EthiopicDate.of(2007, 1, 20), 0, -1, -20);
+        assertUntil(EthiopicDate.of(2007, 13, 6), EthiopicDate.of(2007, 12, 30), 0, 0, -6);
+        // backward, start day clamped when subtracting the month
+        assertUntil(EthiopicDate.of(2007, 1, 30), EthiopicDate.of(2006, 13, 5), 0, -1, 0);
+        assertUntil(EthiopicDate.of(2007, 1, 30), EthiopicDate.of(2006, 13, 3), 0, -1, -2);
+        // across years (13 months per year)
+        assertUntil(EthiopicDate.of(2007, 1, 10), EthiopicDate.of(2008, 13, 5), 1, 11, 25);
+        assertUntil(EthiopicDate.of(2008, 13, 5), EthiopicDate.of(2007, 1, 10), -1, -11, -25);
+    }
+
+    @Test
+    public void test_until_forwardPeriod_roundTrip() {
+        for (int day = 1; day <= 30; day++) {
+            EthiopicDate start = EthiopicDate.of(2007, 12, day);
+            for (int i = 0; i < 800; i++) {
+                EthiopicDate end = start.plus(i, DAYS);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+            }
+        }
+    }
+
+    @Test
+    public void test_until_backwardPeriod_roundTrip() {
+        for (int day = 1; day <= 30; day++) {
+            EthiopicDate start = EthiopicDate.of(2007, 1, day);
+            for (int i = 0; i < 800; i++) {
+                EthiopicDate end = start.minus(i, DAYS);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+            }
+        }
     }
 
     @Test

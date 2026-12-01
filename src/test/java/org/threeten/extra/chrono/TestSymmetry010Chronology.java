@@ -1154,6 +1154,56 @@ public class TestSymmetry010Chronology {
         }
     }
 
+    private static void assertUntil(Symmetry010Date start, Symmetry010Date end, int years, int months, int days) {
+        ChronoPeriod expected = CHRONOLOGY.period(years, months, days);
+        assertEquals(expected, start.until(end), start + " -> " + end);
+        assertEquals(end, start.plus(expected), start + " -> " + end);
+    }
+
+    // months are 30, 31, 30 days per quarter
+    @Test
+    public void test_until_period_branches() {
+        // same month
+        assertUntil(Symmetry010Date.of(2014, 1, 10), Symmetry010Date.of(2014, 1, 20), 0, 0, 10);
+        assertUntil(Symmetry010Date.of(2014, 1, 20), Symmetry010Date.of(2014, 1, 10), 0, 0, -10);
+        // forward, end day >= start day
+        assertUntil(Symmetry010Date.of(2014, 1, 10), Symmetry010Date.of(2014, 3, 20), 0, 2, 10);
+        // forward, end day < start day, so one fewer month
+        assertUntil(Symmetry010Date.of(2014, 1, 20), Symmetry010Date.of(2014, 3, 10), 0, 1, 21);
+        assertUntil(Symmetry010Date.of(2014, 2, 31), Symmetry010Date.of(2014, 3, 30), 0, 0, 30);
+        // backward, end day < start day
+        assertUntil(Symmetry010Date.of(2014, 3, 20), Symmetry010Date.of(2014, 1, 10), 0, -2, -10);
+        // backward, end day == start day
+        assertUntil(Symmetry010Date.of(2014, 3, 20), Symmetry010Date.of(2014, 2, 20), 0, -1, 0);
+        // backward, end day > start day, so one fewer month
+        assertUntil(Symmetry010Date.of(2014, 3, 10), Symmetry010Date.of(2014, 1, 20), 0, -1, -20);
+        // backward, start day clamped when subtracting the month
+        assertUntil(Symmetry010Date.of(2015, 12, 37), Symmetry010Date.of(2015, 11, 31), 0, -1, 0);
+        assertUntil(Symmetry010Date.of(2015, 12, 37), Symmetry010Date.of(2015, 11, 30), 0, -1, -1);
+        // across years
+        assertUntil(Symmetry010Date.of(2014, 1, 20), Symmetry010Date.of(2016, 3, 10), 2, 1, 21);
+        assertUntil(Symmetry010Date.of(2016, 3, 10), Symmetry010Date.of(2014, 1, 20), -2, -1, -20);
+    }
+
+    @Test
+    public void test_until_backwardMonthEnd() {
+        Symmetry010Date start = Symmetry010Date.of(2015, 12, 37);
+        Symmetry010Date end = Symmetry010Date.of(2015, 11, 31);
+        assertEquals(CHRONOLOGY.period(0, -1, 0), start.until(end));
+        assertEquals(end, start.plus(start.until(end)));
+    }
+
+    @Test
+    public void test_until_backwardPeriod_roundTrip_leapDecember() {
+        for (int day = 25; day <= 37; day++) {
+            Symmetry010Date start = Symmetry010Date.of(2015, 12, day);
+            for (int i = 0; i < 800; i++) {
+                Symmetry010Date end = start.minus(i, DAYS);
+                assertEquals(end, start.plus(start.until(end)));
+            }
+        }
+    }
+
     @Test
     public void test_until_weeks_consistent() {
         Symmetry010Date start = Symmetry010Date.of(2000, 12, 20);
