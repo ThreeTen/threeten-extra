@@ -47,9 +47,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -229,14 +227,6 @@ public final class EthiopicDate
         return new EthiopicDate(prolepticYear + adjustment, month, dom);
     }
 
-    private static EthiopicDate resolvePreviousValid(int prolepticYear, int month, int day) {
-        EthiopicChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
-        if (month == 13 && day > 5) {
-            day = EthiopicChronology.INSTANCE.isLeapYear(prolepticYear) ? 6 : 5;
-        }
-        return new EthiopicDate(prolepticYear, month, day);
-    }
-
     /**
      * Creates a {@code EthiopicDate} validating the input.
      *
@@ -311,11 +301,6 @@ public final class EthiopicDate
         return day;
     }
 
-    @Override
-    EthiopicDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
-    }
-
     //-----------------------------------------------------------------------
     /**
      * Gets the chronology of this date, which is the Ethiopic calendar system.
@@ -380,16 +365,6 @@ public final class EthiopicDate
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<EthiopicDate> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<EthiopicDate>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return super.until(EthiopicDate.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(EthiopicDate.from(endDateExclusive));
     }
 
 }

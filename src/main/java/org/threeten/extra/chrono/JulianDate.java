@@ -47,9 +47,7 @@ import java.time.Month;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -244,24 +242,6 @@ public final class JulianDate
         return ofYearDay(year, doy);
     }
 
-    private static JulianDate resolvePreviousValid(int prolepticYear, int month, int day) {
-        JulianChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
-        switch (month) {
-            case 2:
-                day = Math.min(day, JulianChronology.INSTANCE.isLeapYear(prolepticYear) ? 29 : 28);
-                break;
-            case 4:
-            case 6:
-            case 9:
-            case 11:
-                day = Math.min(day, 30);
-                break;
-            default:
-                break;
-        }
-        return new JulianDate(prolepticYear, month, day);
-    }
-
     /**
      * Creates a {@code JulianDate} validating the input.
      *
@@ -342,18 +322,8 @@ public final class JulianDate
     }
 
     @Override
-    AbstractDate withDayOfMonth(int newValue) {
-        return plusDays(newValue - getDayOfMonth());
-    }
-
-    @Override
     int getDayOfYear() {
         return Month.of(month).firstDayOfYear(isLeapYear()) + day - 1;
-    }
-
-    @Override
-    JulianDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
     }
 
     //-----------------------------------------------------------------------
@@ -393,9 +363,14 @@ public final class JulianDate
      */
     @Override
     public int lengthOfMonth() {
+        return super.lengthOfMonth();
+    }
+
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
         switch (month) {
             case 2:
-                return (isLeapYear() ? 29 : 28);
+                return (JulianChronology.INSTANCE.isLeapYear(prolepticYear) ? 29 : 28);
             case 4:
             case 6:
             case 9:
@@ -443,16 +418,6 @@ public final class JulianDate
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<JulianDate> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<JulianDate>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return super.until(JulianDate.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(JulianDate.from(endDateExclusive));
     }
 
     //-----------------------------------------------------------------------

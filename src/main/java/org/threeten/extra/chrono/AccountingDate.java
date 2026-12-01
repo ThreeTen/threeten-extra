@@ -45,9 +45,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -280,9 +278,9 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
         return ofYearDay(chronology, year + 400 * longCycle, daysInLongCycle - yearStart + 1);
     }
 
-    private static AccountingDate resolvePreviousValid(AccountingChronology chronology, int prolepticYear, int month, int day) {
-        day = Math.min(day, lengthOfMonth(chronology, prolepticYear, month));
-        return new AccountingDate(chronology, prolepticYear, month, day);
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
+        return lengthOfMonth(chronology, prolepticYear, month);
     }
 
     private static int lengthOfMonth(AccountingChronology chronology, int prolepticYear, int month) {
@@ -367,18 +365,8 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
     }
 
     @Override
-    AbstractDate withDayOfYear(int value) {
-        return plusDays(value - getDayOfYear());
-    }
-
-    @Override
     int lengthOfYearInMonths() {
         return chronology.getDivision().lengthOfYearInMonths();
-    }
-
-    @Override
-    AccountingDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(chronology, newYear, newMonth, dayOfMonth);
     }
 
     //-----------------------------------------------------------------------
@@ -393,11 +381,6 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
     @Override
     public AccountingChronology getChronology() {
         return chronology;
-    }
-
-    @Override
-    public int lengthOfMonth() {
-        return lengthOfMonth(chronology, prolepticYear, month);
     }
 
     @Override
@@ -442,16 +425,6 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<AccountingDate> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<AccountingDate>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return super.until(AccountingDate.from(chronology, endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(AccountingDate.from(chronology, endDateExclusive));
     }
 
     //-----------------------------------------------------------------------

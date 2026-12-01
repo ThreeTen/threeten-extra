@@ -313,6 +313,44 @@ public class TestAccountingChronology {
     }
 
     //-----------------------------------------------------------------------
+    // with(DAY_OF_MONTH, ...)
+    //-----------------------------------------------------------------------
+    @Test
+    public void test_with_DAY_OF_MONTH_withinMonth() {
+        assertEquals(INSTANCE.date(2012, 3, 20), INSTANCE.date(2012, 3, 5).with(DAY_OF_MONTH, 20));
+    }
+
+    @Test
+    public void test_with_DAY_OF_MONTH_overflowsIntoNextMonth() {
+        // field range allows 35, but month 1 has 28 days, so the day overflows (it does not clamp)
+        AccountingDate base = INSTANCE.date(2012, 1, 5);
+        assertEquals(28, base.lengthOfMonth());
+        assertEquals(INSTANCE.date(2012, 2, 7), base.with(DAY_OF_MONTH, 35));
+        assertEquals(INSTANCE.date(2012, 2, 1), base.with(DAY_OF_MONTH, 29));
+    }
+
+    @Test
+    public void test_with_DAY_OF_MONTH_overflowsIntoNextYear() {
+        AccountingDate base = INSTANCE.date(2011, 13, 1);
+        assertEquals(28, base.lengthOfMonth());
+        assertEquals(INSTANCE.date(2012, 1, 1), base.with(DAY_OF_MONTH, 29));
+    }
+
+    @Test
+    public void test_with_DAY_OF_MONTH_leapWeekMonth() {
+        AccountingDate leap = INSTANCE.date(2012, 13, 1);
+        assertTrue(leap.isLeapYear());
+        assertEquals(35, leap.lengthOfMonth());
+        assertEquals(INSTANCE.date(2012, 13, 35), leap.with(DAY_OF_MONTH, 35));
+    }
+
+    @Test
+    public void test_with_DAY_OF_MONTH_outOfFieldRange() {
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(2012, 1, 5).with(DAY_OF_MONTH, 36));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(2012, 1, 5).with(DAY_OF_MONTH, 0));
+    }
+
+    //-----------------------------------------------------------------------
     // isLeapYear()
     //-----------------------------------------------------------------------
     @Test

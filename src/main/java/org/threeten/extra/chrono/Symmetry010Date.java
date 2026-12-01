@@ -46,7 +46,6 @@ import static org.threeten.extra.chrono.Symmetry010Chronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_MONTH_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.DAY_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.INSTANCE;
-import static org.threeten.extra.chrono.Symmetry010Chronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry010Chronology.MONTH_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.YEARS_IN_CYCLE;
 import static org.threeten.extra.chrono.Symmetry010Chronology.YEAR_RANGE;
@@ -59,10 +58,8 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.chrono.IsoEra;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -354,11 +351,6 @@ public final class Symmetry010Date
         return dayOfYear;
     }
 
-    @Override
-    int lengthOfYearInMonths() {
-        return MONTHS_IN_YEAR;
-    }
-
     /**
      * Checks if the date is within the leap week.
      * 
@@ -366,12 +358,6 @@ public final class Symmetry010Date
      */
     public boolean isLeapWeek() {
         return isLeapYear() && this.dayOfYear > DAYS_IN_YEAR;
-    }
-
-    @Override
-    Symmetry010Date resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        int day = Math.min(dayOfMonth, lengthOfMonth(newYear, newMonth));
-        return create(newYear, newMonth, day);
     }
 
     //-----------------------------------------------------------------------
@@ -413,10 +399,11 @@ public final class Symmetry010Date
      */
     @Override
     public int lengthOfMonth() {
-        return lengthOfMonth(prolepticYear, month);
+        return super.lengthOfMonth();
     }
 
-    private static int lengthOfMonth(int prolepticYear, int month) {
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
         if (INSTANCE.isLeapYear(prolepticYear) && month == 12) {
             return DAYS_IN_MONTH_LEAP;
         }
@@ -447,11 +434,6 @@ public final class Symmetry010Date
         return (Symmetry010Date) super.with(field, newValue);
     }
 
-    @Override
-    Symmetry010Date withDayOfMonth(int newValue) {
-        return (Symmetry010Date) plusDays(newValue - getDayOfMonth());
-    }
-
     //-----------------------------------------------------------------------
     @Override
     public Symmetry010Date plus(TemporalAmount amount) {
@@ -478,16 +460,6 @@ public final class Symmetry010Date
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<Symmetry010Date> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<Symmetry010Date>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return until(Symmetry010Date.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(Symmetry010Date.from(endDateExclusive));
     }
 
     //-----------------------------------------------------------------------

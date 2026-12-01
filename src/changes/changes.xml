@@ -84,6 +84,11 @@
         overflow, day-of-week and aligned-week fields, and `until()` for weeks and periods.
         These alterations could be considered breaking changes.
       </action>
+      <action dev="jodastephen" type="fix" issue="472">
+        Fix Accounting chronology to be more lenient in `with(DAY_OF_MONTH, n)`.
+        Fix calculation of backwards periods in `until(ChronoLocalDate)`.
+        These alterations could be considered breaking changes.
+      </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.
       </action>

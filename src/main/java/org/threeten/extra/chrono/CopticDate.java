@@ -47,9 +47,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -229,14 +227,6 @@ public final class CopticDate
         return new CopticDate(prolepticYear + adjustment, month, dom);
     }
 
-    private static CopticDate resolvePreviousValid(int prolepticYear, int month, int day) {
-        CopticChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
-        if (month == 13 && day > 5) {
-            day = CopticChronology.INSTANCE.isLeapYear(prolepticYear) ? 6 : 5;
-        }
-        return new CopticDate(prolepticYear, month, day);
-    }
-
     /**
      * Creates a {@code CopticDate} validating the input.
      *
@@ -311,11 +301,6 @@ public final class CopticDate
         return day;
     }
 
-    @Override
-    CopticDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
-    }
-
     //-----------------------------------------------------------------------
     /**
      * Gets the chronology of this date, which is the Coptic calendar system.
@@ -380,16 +365,6 @@ public final class CopticDate
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<CopticDate> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<CopticDate>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return super.until(CopticDate.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(CopticDate.from(endDateExclusive));
     }
 
 }

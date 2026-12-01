@@ -44,6 +44,7 @@ import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.Temporal;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalUnit;
 import java.time.temporal.UnsupportedTemporalTypeException;
@@ -85,7 +86,7 @@ abstract class AbstractDate
     abstract int getDayOfMonth();
 
     AbstractDate withDayOfMonth(int newValue) {
-        return resolvePrevious(getProlepticYear(), getMonth(), newValue);
+        return plusDays(newValue - getDayOfMonth());
     }
 
     abstract int getDayOfYear();
@@ -98,11 +99,22 @@ abstract class AbstractDate
         return 7;
     }
 
+    @Override
+    public int lengthOfMonth() {
+        return lengthOfMonth(getProlepticYear(), getMonth());
+    }
+
+    // length of the month in the specified year-month (not the year-month of this instance)
+    abstract int lengthOfMonth(int prolepticYear, int month);
+
     int lengthOfYearInMonths() {
         return 12;
     }
 
-    abstract AbstractDate resolvePrevious(int newYear, int newMonth, int dayOfMonth);
+    AbstractDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
+        int day = Math.min(dayOfMonth, lengthOfMonth(newYear, newMonth));
+        return (AbstractDate) getChronology().date(newYear, newMonth, day);
+    }
 
     AbstractDate resolveEpochDay(long epochDay) {
         return (AbstractDate) getChronology().dateEpochDay(epochDay);
@@ -328,7 +340,12 @@ abstract class AbstractDate
     }
 
     //-------------------------------------------------------------------------
-    long until(AbstractDate end, TemporalUnit unit) {
+    @Override
+    public final long until(Temporal endExclusive, TemporalUnit unit) {
+        return doUntil((AbstractDate) getChronology().date(endExclusive), unit);
+    }
+
+    long doUntil(AbstractDate end, TemporalUnit unit) {
         if (unit instanceof ChronoUnit) {
             switch ((ChronoUnit) unit) {
                 case DAYS:
@@ -371,6 +388,11 @@ abstract class AbstractDate
 
     long yearsUntil(AbstractDate end) {
         return monthsUntil(end) / lengthOfYearInMonths();
+    }
+
+    @Override
+    public final ChronoPeriod until(ChronoLocalDate endDateExclusive) {
+        return doUntil((AbstractDate) getChronology().date(endDateExclusive));
     }
 
     ChronoPeriod doUntil(AbstractDate end) {
