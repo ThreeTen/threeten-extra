@@ -78,6 +78,12 @@
         Fix plus, minus and until to handle the extra month correctly.
         These alterations could be considered breaking changes.
       </action>
+      <action dev="jodastephen" type="fix" issue="470">
+        Fix Symmetry010 and Symmetry454 chronologies.
+        Fix BCE year-of-era conversion, `with()` of zero values, `with(DAY_OF_MONTH, n)` and `with(DAY_OF_YEAR, n)`
+        overflow, day-of-week and aligned-week fields, and `until()` for weeks and periods.
+        These alterations could be considered breaking changes.
+      </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.
       </action>

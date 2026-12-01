@@ -46,21 +46,22 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.ValueRange;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Symmetry010 calendar system.
+ * The Symmetry 010 calendar system.
  * <p>
- * This chronology defines the rules of the Symmetry010 calendar system.
+ * This chronology defines the rules of the Symmetry 010 calendar system.
  * Dates are aligned such that {@code 0001/01/01 (Sym010)} is {@code 0001-01-01 (ISO)}.
  * <p>
  * The calendar implemented by this class is proleptic, with January 1st as the start of the year.
  * Each month either has 30 days or 31 days, in an alternating pattern; January has 30 days,
  * February has 31 days and March again has 30 days. Due to this, each quarter consists of 13 weeks.
  * <p>
- * Normal years thus have 364 days, whereas leap years have an extra week, aptly called leap week,
+ * Normal years thus have 364 days, whereas leap years have an extra week, aptly called a leap week,
  * added to the end, extending the year to 371 days. Thus, December in a leap year has 37 days.
  * <p>
  * The fields are defined as follows:
@@ -70,12 +71,12 @@ import org.jspecify.annotations.Nullable;
  * <li>proleptic-year - The proleptic year is the same as the year-of-era for the current era.
  * <li>month-of-year - There are 12 months in a Symmetry010 year, numbered from 1 to 12.
  * <li>day-of-month - There are 30 days in a standard Symmetry010 month, numbered from 1 to 30, except for the middle-month
- * in each quarter, which spans 31 days: February, May, August, November.
- * In leap years, December has 37 days.
+ *   in each quarter, which spans 31 days: February, May, August, November.
+ *   In leap years, December has 37 days.
  * <li>day-of-year - There are 364 days in a standard Symmetry010 year and 371 days in a leap year.
- *  The days are numbered accordingly.
+ *   The days are numbered accordingly.
  * <li>leap-year - Leap years occur every 5 or 6 years, evenly spread over 293 years according the formula:
- *     (52 &gt; ((52 * year + 146) % 293)).
+ *   (52 &gt; ((52 * year + 146) % 293)).
  * <li>Week day - every year and every quarter starts on a Monday.
  *   In each quarter, the first month starts on a Monday, the second month on a Wednesday and the 3rd on a Saturday.
  *   There are no days outside the week or month.
@@ -98,7 +99,7 @@ public final class Symmetry010Chronology
      */
     public static final Symmetry010Chronology INSTANCE = new Symmetry010Chronology();
     /**
-     * Serialization version UID.
+     * Serialization version.
      */
     private static final long serialVersionUID = -1287766365831162587L;
 
@@ -106,18 +107,6 @@ public final class Symmetry010Chronology
      * Standard 7-day weeks.
      */
     static final int DAYS_IN_WEEK = 7;
-    /**
-     * Standard 12-month years.
-     */
-    static final int MONTHS_IN_YEAR = 12;
-    /**
-     * Normal month is 4 weeks.
-     */
-    static final int WEEKS_IN_MONTH = 4;
-    /**
-     * Long month is 5 weeks.
-     */
-    static final int WEEKS_IN_MONTH_LONG = 5;
     /**
      * Normal month is 30 days.
      */
@@ -127,25 +116,41 @@ public final class Symmetry010Chronology
      */
     static final int DAYS_IN_MONTH_LONG = 31;
     /**
-     * Days in quarter, (30 + 31 + 30) = 91
+     * Leap month is 37 days.
      */
-    static final int DAYS_IN_QUARTER = DAYS_IN_MONTH + DAYS_IN_MONTH_LONG + DAYS_IN_MONTH;
+    static final int DAYS_IN_MONTH_LEAP = 37;
     /**
-     * There are 4 quarters of 91 (30 + 31 + 30) days each, or 364 days in a (non-leap) year.
+     * There are 4 quarters of 91 (30 + 31 + 30) days each, or 364 days in a normal year.
      */
-    static final int DAYS_IN_YEAR = 4 * DAYS_IN_QUARTER;
+    static final int DAYS_IN_YEAR = 364;
     /**
      * Leap years are 364 + 7 days.
      */
-    static final int DAYS_IN_YEAR_LONG = DAYS_IN_YEAR + DAYS_IN_WEEK;
+    static final int DAYS_IN_YEAR_LEAP = 371;
+    /**
+     * Normal month spans 5 aligned weeks (the last being partial).
+     */
+    static final int WEEKS_IN_MONTH = 5;
+    /**
+     * Leap month spans 6 aligned weeks.
+     */
+    static final int WEEKS_IN_MONTH_LEAP = 6;
     /**
      * 52 weeks in a normal year.
      */
-    static final int WEEKS_IN_YEAR = DAYS_IN_YEAR / DAYS_IN_WEEK;
+    private static final int WEEKS_IN_YEAR = 52;
+    /**
+     * 53 weeks in a leap year.
+     */
+    private static final int WEEKS_IN_YEAR_LEAP = 53;
+    /**
+     * Standard 12-month years.
+     */
+    static final int MONTHS_IN_YEAR = 12;
     /**
      * Number of years in a cycle.
      */
-    private static final int YEARS_IN_CYCLE = 293;
+    static final int YEARS_IN_CYCLE = 293;
     /**
      * Number of days in a cycle.
      */
@@ -161,39 +166,37 @@ public final class Symmetry010Chronology
      */
     private static final long MAX_YEAR = 1_000_000L;
     /**
+     * Epoch day range.
+     */
+    private static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-365_961_851L, 364_523_155L);
+    /**
      * Range of year.
      */
     static final ValueRange YEAR_RANGE = ValueRange.of(-MAX_YEAR, MAX_YEAR);
     /**
      * Range of year-of-era.
      */
-    static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR, MAX_YEAR + 1);
-    /**
-     * Epoch day range.
-     */
-    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(
-            DAYS_IN_YEAR * (-MAX_YEAR - 1) + getLeapYearsBefore(-MAX_YEAR) * DAYS_IN_WEEK - DAYS_0001_TO_1970,
-            DAYS_IN_YEAR * MAX_YEAR + getLeapYearsBefore(MAX_YEAR + 1) * DAYS_IN_WEEK - DAYS_0001_TO_1970 - 1);
+    private static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR, MAX_YEAR + 1);
     /**
      * Range of proleptic month.
      */
     private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(-MAX_YEAR * MONTHS_IN_YEAR, MAX_YEAR * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
     /**
-     * Range of day of month.
-     */
-    static final ValueRange DAY_OF_MONTH_RANGE = ValueRange.of(1, DAYS_IN_MONTH, DAYS_IN_MONTH_LONG + 6);
-    /**
-     * Range of day of year.
-     */
-    static final ValueRange DAY_OF_YEAR_RANGE = ValueRange.of(1, DAYS_IN_YEAR, DAYS_IN_YEAR_LONG);
-    /**
      * Range of month of year.
      */
     static final ValueRange MONTH_OF_YEAR_RANGE = ValueRange.of(1, MONTHS_IN_YEAR);
     /**
+     * Range of day of month.
+     */
+    static final ValueRange DAY_OF_MONTH_RANGE = ValueRange.of(1, DAYS_IN_MONTH, DAYS_IN_MONTH_LEAP);
+    /**
+     * Range of day of year.
+     */
+    static final ValueRange DAY_OF_YEAR_RANGE = ValueRange.of(1, DAYS_IN_YEAR, DAYS_IN_YEAR_LEAP);
+    /**
      * Range of eras.
      */
-    static final ValueRange ERA_RANGE = ValueRange.of(0, 1);
+    private static final ValueRange ERA_RANGE = ValueRange.of(0, 1);
 
     /**
      * Private constructor, that is public to satisfy the {@code ServiceLoader}.
@@ -247,9 +250,9 @@ public final class Symmetry010Chronology
      * era, year-of-era, month-of-year and day-of-month fields.
      *
      * @param era  the Symmetry010 era, not null
-     * @param yearOfEra  the year-of-era
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param yearOfEra  the Symmetry010 year-of-era
+     * @param month  the Symmetry010 month-of-year
+     * @param dayOfMonth  the Symmetry010 day-of-month
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
@@ -263,9 +266,9 @@ public final class Symmetry010Chronology
      * Obtains a local date in Symmetry010 calendar system from the
      * proleptic-year, month-of-year and day-of-month fields.
      *
-     * @param prolepticYear  the proleptic-year
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param prolepticYear  the Symmetry010 proleptic-year
+     * @param month  the Symmetry010 month-of-year
+     * @param dayOfMonth  the Symmetry010 day-of-month
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -279,8 +282,8 @@ public final class Symmetry010Chronology
      * era, year-of-era and day-of-year fields.
      *
      * @param era  the Symmetry010 era, not null
-     * @param yearOfEra  the year-of-era
-     * @param dayOfYear  the day-of-year
+     * @param yearOfEra  the Symmetry010 year-of-era
+     * @param dayOfYear  the Symmetry010 day-of-year
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
@@ -294,8 +297,8 @@ public final class Symmetry010Chronology
      * Obtains a local date in Symmetry010 calendar system from the
      * proleptic-year and day-of-year fields.
      *
-     * @param prolepticYear  the proleptic-year
-     * @param dayOfYear  the day-of-year
+     * @param prolepticYear  the Symmetry010 proleptic-year
+     * @param dayOfYear  the Symmetry010 day-of-year
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -426,7 +429,7 @@ public final class Symmetry010Chronology
      * Checks if the specified year is a leap year.
      * <p>
      * A leap-year is a year of a longer length than normal.
-     * Leap years in the calendar system match those of the ISO calendar system.
+     * Leap years follow the 293-year cycle of the Symmetry calendars, not the ISO calendar system.
      *
      * @param year  the proleptic-year to check, not validated for range
      * @return true if the year is a leap year
@@ -456,25 +459,21 @@ public final class Symmetry010Chronology
      * <p>
      * The list of eras is shared with {@link IsoEra}.
      *
-     * @return the list of eras for the chronology, may be immutable, not null
+     * @return the list of eras for the chronology, immutable
      */
     @Override
     public List<Era> eras() {
-        return Arrays.asList(IsoEra.values());
+        return Collections.unmodifiableList(Arrays.asList(IsoEra.BCE, IsoEra.CE));
     }
 
     //-----------------------------------------------------------------------
     @Override
     public ValueRange range(ChronoField field) {
         switch (field) {
-            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-            case DAY_OF_WEEK:
-                return ValueRange.of(1, DAYS_IN_WEEK);
             case ALIGNED_WEEK_OF_MONTH:
-                return ValueRange.of(1, WEEKS_IN_MONTH, WEEKS_IN_MONTH_LONG);
+                return ValueRange.of(1, WEEKS_IN_MONTH, WEEKS_IN_MONTH_LEAP);
             case ALIGNED_WEEK_OF_YEAR:
-                return ValueRange.of(1, WEEKS_IN_YEAR, WEEKS_IN_YEAR + 1);
+                return ValueRange.of(1, WEEKS_IN_YEAR, WEEKS_IN_YEAR_LEAP);
             case DAY_OF_MONTH:
                 return DAY_OF_MONTH_RANGE;
             case DAY_OF_YEAR:
@@ -501,7 +500,14 @@ public final class Symmetry010Chronology
         if (!(era instanceof IsoEra)) {
             throw new ClassCastException("Invalid era: " + era);
         }
-        return YEAR_RANGE.checkValidIntValue(yearOfEra, ChronoField.YEAR_OF_ERA);
+        if (era == IsoEra.CE) {
+            return yearOfEra;
+        }
+        try {
+            return Math.subtractExact(1, yearOfEra);
+        } catch (ArithmeticException ex) {
+            throw new DateTimeException("Invalid year-of-era: " + yearOfEra, ex);
+        }
     }
 
     /**

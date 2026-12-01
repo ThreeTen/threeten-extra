@@ -46,22 +46,23 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.ValueRange;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Symmetry454 calendar system.
+ * The Symmetry 454 calendar system.
  * <p>
- * This chronology defines the rules of the Symmetry454 calendar system.
+ * This chronology defines the rules of the Symmetry 454 calendar system.
  * Dates are aligned such that {@code 0001/01/01 (Sym454)} is {@code 0001-01-01 (ISO)}.
  * <p>
  * The calendar implemented by this class is proleptic, with January 1st as the start of the year.
  * Each month either has 28 days or 35 days, in an alternating pattern; January has 28 days,
  * February has 35 days and March again has 28 days. Due to this, each quarter consists of 13 weeks.
  * <p>
- * Normal years thus have 364 days, whereas leap years have an extra week, aptly called leap week,
- * added to the end, extending the year to 371 days.
+ * Normal years thus have 364 days, whereas leap years have an extra week, aptly called a leap week,
+ * added to the end, extending the year to 371 days. Thus, December in a leap year has 35 days.
  * <p>
  * The fields are defined as follows:
  * <ul>
@@ -104,45 +105,45 @@ public final class Symmetry454Chronology
      */
     static final int DAYS_IN_WEEK = 7;
     /**
-     * Standard 12-month years.
+     * Normal month is 28 days.
      */
-    static final int MONTHS_IN_YEAR = 12;
+    static final int DAYS_IN_MONTH = 28;
+    /**
+     * Long/leap month is 35 days.
+     */
+    static final int DAYS_IN_MONTH_LONG = 35;
+    /**
+     * Days in year, 8 months of 28 days plus 4 months of 35 days, or 364 days in a normal year.
+     */
+    static final int DAYS_IN_YEAR = 364;
+    /**
+     * Leap years are 364 + 7 days.
+     */
+    static final int DAYS_IN_YEAR_LEAP = 371;
     /**
      * Normal month is 4 weeks.
      */
     static final int WEEKS_IN_MONTH = 4;
     /**
-     * Long month is 5 weeks.
+     * Long/leap month is 5 weeks.
      */
-    static final int WEEKS_IN_MONTH_LONG = 5;
-    /**
-     * Days in quarter, (4 + 5 + 4) * 7 = 91
-     */
-    static final int DAYS_IN_QUARTER = (WEEKS_IN_MONTH + WEEKS_IN_MONTH_LONG + WEEKS_IN_MONTH) * DAYS_IN_WEEK;
-    /**
-     * Days in year, 8 months of 28 days plus 4 months of 35 days, or 364 days in a normal year.
-     */
-    static final int DAYS_IN_YEAR = 4 * DAYS_IN_QUARTER;
-    /**
-     * Leap years are 364 + 7 days.
-     */
-    static final int DAYS_IN_YEAR_LONG = DAYS_IN_YEAR + DAYS_IN_WEEK;
-    /**
-     * Days in long month.
-     */
-    static final int DAYS_IN_MONTH_LONG = WEEKS_IN_MONTH_LONG * DAYS_IN_WEEK;
-    /**
-     * Days in normal month.
-     */
-    static final int DAYS_IN_MONTH = WEEKS_IN_MONTH * DAYS_IN_WEEK;
+    private static final int WEEKS_IN_MONTH_LONG = 5;
     /**
      * 52 weeks in a normal year.
      */
-    static final int WEEKS_IN_YEAR = DAYS_IN_YEAR / DAYS_IN_WEEK;
+    private static final int WEEKS_IN_YEAR = 52;
+    /**
+     * 53 weeks in a leap year.
+     */
+    private static final int WEEKS_IN_YEAR_LEAP = 53;
+    /**
+     * Standard 12-month years.
+     */
+    static final int MONTHS_IN_YEAR = 12;
     /**
      * Number of years in a cycle.
      */
-    private static final int YEARS_IN_CYCLE = 293;
+    static final int YEARS_IN_CYCLE = 293;
     /**
      * Number of days in a cycle.
      */
@@ -158,23 +159,25 @@ public final class Symmetry454Chronology
      */
     private static final long MAX_YEAR = 1_000_000L;
     /**
+     * Epoch day range.
+     */
+    private static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-365_961_851L, 364_523_155L);
+    /**
      * Range of year.
      */
     static final ValueRange YEAR_RANGE = ValueRange.of(-MAX_YEAR, MAX_YEAR);
     /**
      * Range of year-of-era.
      */
-    static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR, MAX_YEAR + 1);
-    /**
-     * Epoch day range.
-     */
-    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(
-            DAYS_IN_YEAR * (-MAX_YEAR - 1) + getLeapYearsBefore(-MAX_YEAR) * DAYS_IN_WEEK - DAYS_0001_TO_1970,
-            DAYS_IN_YEAR * MAX_YEAR + getLeapYearsBefore(MAX_YEAR + 1) * DAYS_IN_WEEK - DAYS_0001_TO_1970 - 1);
+    private static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR, MAX_YEAR + 1);
     /**
      * Range of proleptic month.
      */
     private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(-MAX_YEAR * MONTHS_IN_YEAR, MAX_YEAR * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
+    /**
+     * Range of month of year.
+     */
+    static final ValueRange MONTH_OF_YEAR_RANGE = ValueRange.of(1, MONTHS_IN_YEAR);
     /**
      * Range of day of month.
      */
@@ -182,15 +185,11 @@ public final class Symmetry454Chronology
     /**
      * Range of day of year.
      */
-    static final ValueRange DAY_OF_YEAR_RANGE = ValueRange.of(1, DAYS_IN_YEAR, DAYS_IN_YEAR + DAYS_IN_WEEK);
-    /**
-     * Range of month of year.
-     */
-    static final ValueRange MONTH_OF_YEAR_RANGE = ValueRange.of(1, MONTHS_IN_YEAR);
+    static final ValueRange DAY_OF_YEAR_RANGE = ValueRange.of(1, DAYS_IN_YEAR, DAYS_IN_YEAR_LEAP);
     /**
      * Range of eras.
      */
-    static final ValueRange ERA_RANGE = ValueRange.of(0, 1);
+    private static final ValueRange ERA_RANGE = ValueRange.of(0, 1);
 
     /**
      * Private constructor, that is public to satisfy the {@code ServiceLoader}.
@@ -244,9 +243,9 @@ public final class Symmetry454Chronology
      * era, year-of-era, month-of-year and day-of-month fields.
      *
      * @param era  the Symmetry454 era, not null
-     * @param yearOfEra  the year-of-era
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param yearOfEra  the Symmetry454 year-of-era
+     * @param month  the Symmetry454 month-of-year
+     * @param dayOfMonth  the Symmetry454 day-of-month
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
@@ -260,9 +259,9 @@ public final class Symmetry454Chronology
      * Obtains a local date in Symmetry454 calendar system from the
      * proleptic-year, month-of-year and day-of-month fields.
      *
-     * @param prolepticYear  the proleptic-year
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param prolepticYear  the Symmetry454 proleptic-year
+     * @param month  the Symmetry454 month-of-year
+     * @param dayOfMonth  the Symmetry454 day-of-month
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -276,8 +275,8 @@ public final class Symmetry454Chronology
      * era, year-of-era and day-of-year fields.
      *
      * @param era  the Symmetry454 era, not null
-     * @param yearOfEra  the year-of-era
-     * @param dayOfYear  the day-of-year
+     * @param yearOfEra  the Symmetry454 year-of-era
+     * @param dayOfYear  the Symmetry454 day-of-year
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
@@ -291,8 +290,8 @@ public final class Symmetry454Chronology
      * Obtains a local date in Symmetry454 calendar system from the
      * proleptic-year and day-of-year fields.
      *
-     * @param prolepticYear  the proleptic-year
-     * @param dayOfYear  the day-of-year
+     * @param prolepticYear  the Symmetry454 proleptic-year
+     * @param dayOfYear  the Symmetry454 day-of-year
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -423,7 +422,7 @@ public final class Symmetry454Chronology
      * Checks if the specified year is a leap year.
      * <p>
      * A leap-year is a year of a longer length than normal.
-     * Leap years in the calendar system match those of the ISO calendar system.
+     * Leap years follow the 293-year cycle of the Symmetry calendars, not the ISO calendar system.
      *
      * @param year  the proleptic-year to check, not validated for range
      * @return true if the year is a leap year
@@ -453,25 +452,21 @@ public final class Symmetry454Chronology
      * <p>
      * The list of eras is shared with {@link IsoEra}.
      *
-     * @return the list of eras for the chronology, may be immutable, not null
+     * @return the list of eras for the chronology, immutable
      */
     @Override
     public List<Era> eras() {
-        return Arrays.asList(IsoEra.values());
+        return Collections.unmodifiableList(Arrays.asList(IsoEra.BCE, IsoEra.CE));
     }
 
     //-----------------------------------------------------------------------
     @Override
     public ValueRange range(ChronoField field) {
         switch (field) {
-            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-            case DAY_OF_WEEK:
-                return ValueRange.of(1, DAYS_IN_WEEK);
             case ALIGNED_WEEK_OF_MONTH:
                 return ValueRange.of(1, WEEKS_IN_MONTH, WEEKS_IN_MONTH_LONG);
             case ALIGNED_WEEK_OF_YEAR:
-                return ValueRange.of(1, WEEKS_IN_YEAR, WEEKS_IN_YEAR + 1);
+                return ValueRange.of(1, WEEKS_IN_YEAR, WEEKS_IN_YEAR_LEAP);
             case DAY_OF_MONTH:
                 return DAY_OF_MONTH_RANGE;
             case DAY_OF_YEAR:
@@ -498,7 +493,14 @@ public final class Symmetry454Chronology
         if (!(era instanceof IsoEra)) {
             throw new ClassCastException("Invalid era: " + era);
         }
-        return YEAR_RANGE.checkValidIntValue(yearOfEra, ChronoField.YEAR_OF_ERA);
+        if (era == IsoEra.CE) {
+            return yearOfEra;
+        }
+        try {
+            return Math.subtractExact(1, yearOfEra);
+        } catch (ArithmeticException ex) {
+            throw new DateTimeException("Invalid year-of-era: " + yearOfEra, ex);
+        }
     }
 
     /**
