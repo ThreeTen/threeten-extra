@@ -479,18 +479,7 @@ public final class BritishCutoverDate
 
     @Override
     public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        BritishCutoverDate end = BritishCutoverDate.from(endDateExclusive);
-        long totalMonths = end.getProlepticMonth() - this.getProlepticMonth();  // safe
-        // whole months use the day-of-month, the remainder is real days from the resolved date
-        if (totalMonths > 0 && end.getDayOfMonth() < this.getDayOfMonth()) {
-            totalMonths--;
-        } else if (totalMonths < 0 && end.getDayOfMonth() > this.getDayOfMonth()) {
-            totalMonths++;
-        }
-        int days = (int) (end.toEpochDay() - this.plusMonths(totalMonths).toEpochDay());  // safe
-        int years = Math.toIntExact(totalMonths / lengthOfYearInMonths());  // safe
-        int months = (int) (totalMonths % lengthOfYearInMonths());  // safe
-        return getChronology().period(years, months, days);
+        return super.doUntil(BritishCutoverDate.from(endDateExclusive));
     }
 
     //-----------------------------------------------------------------------

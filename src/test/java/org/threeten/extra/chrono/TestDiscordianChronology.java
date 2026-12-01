@@ -931,6 +931,18 @@ public class TestDiscordianChronology {
     }
 
     @Test
+    public void test_until_roundTrip_bothDirections() {
+        long base = LocalDate.of(2011, 1, 1).toEpochDay();
+        for (int s = 0; s < 250; s++) {
+            DiscordianDate start = DiscordianDate.ofEpochDay(base + s);
+            for (int i = -400; i <= 400; i++) {
+                DiscordianDate end = DiscordianDate.ofEpochDay(base + s + i);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+            }
+        }
+    }
+
+    @Test
     public void test_until_TemporalUnit_unsupported() {
         DiscordianDate start = DiscordianDate.of(2012, 1, 30);
         DiscordianDate end = DiscordianDate.of(2012, 2, 1);

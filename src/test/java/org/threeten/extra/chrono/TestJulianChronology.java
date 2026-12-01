@@ -65,6 +65,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.Period;
+import java.time.chrono.ChronoPeriod;
 import java.time.chrono.Chronology;
 import java.time.chrono.Era;
 import java.time.chrono.IsoEra;
@@ -823,6 +824,58 @@ public class TestJulianChronology {
                     assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
                     assertEquals(start.until(end, MONTHS) / 12, start.until(end, YEARS));
                 }
+            }
+        }
+    }
+
+    private static void assertUntil(JulianDate start, JulianDate end, int years, int months, int days) {
+        ChronoPeriod expected = JulianChronology.INSTANCE.period(years, months, days);
+        assertEquals(expected, start.until(end), start + " -> " + end);
+        assertEquals(end, start.plus(expected), start + " -> " + end);
+    }
+
+    @Test
+    public void test_until_period_branches() {
+        // same month
+        assertUntil(JulianDate.of(2012, 3, 10), JulianDate.of(2012, 3, 20), 0, 0, 10);
+        assertUntil(JulianDate.of(2012, 3, 20), JulianDate.of(2012, 3, 10), 0, 0, -10);
+        // forward, end day >= start day
+        assertUntil(JulianDate.of(2012, 1, 10), JulianDate.of(2012, 3, 20), 0, 2, 10);
+        // forward, end day < start day, so one fewer month (February 2012 has 29 days)
+        assertUntil(JulianDate.of(2012, 1, 20), JulianDate.of(2012, 3, 10), 0, 1, 19);
+        assertUntil(JulianDate.of(2012, 1, 31), JulianDate.of(2012, 3, 1), 0, 1, 1);
+        // backward, end day < start day
+        assertUntil(JulianDate.of(2012, 3, 20), JulianDate.of(2012, 1, 10), 0, -2, -10);
+        // backward, end day == start day
+        assertUntil(JulianDate.of(2012, 3, 20), JulianDate.of(2012, 2, 20), 0, -1, 0);
+        // backward, end day > start day, so one fewer month
+        assertUntil(JulianDate.of(2012, 3, 10), JulianDate.of(2012, 1, 20), 0, -1, -21);
+        // backward, start day clamped when subtracting the month
+        assertUntil(JulianDate.of(2012, 3, 31), JulianDate.of(2012, 2, 29), 0, -1, 0);
+        assertUntil(JulianDate.of(2012, 3, 31), JulianDate.of(2012, 2, 28), 0, -1, -1);
+        // across years
+        assertUntil(JulianDate.of(2010, 5, 15), JulianDate.of(2012, 3, 10), 1, 9, 24);
+        assertUntil(JulianDate.of(2012, 3, 10), JulianDate.of(2010, 5, 15), -1, -9, -26);
+    }
+
+    @Test
+    public void test_until_forwardPeriod_roundTrip() {
+        for (int day = 28; day <= 31; day++) {
+            JulianDate start = JulianDate.of(2012, 1, day);
+            for (int i = 0; i < 800; i++) {
+                JulianDate end = start.plus(i, DAYS);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+            }
+        }
+    }
+
+    @Test
+    public void test_until_backwardPeriod_roundTrip() {
+        for (int day = 28; day <= 31; day++) {
+            JulianDate start = JulianDate.of(2012, 3, day);
+            for (int i = 0; i < 800; i++) {
+                JulianDate end = start.minus(i, DAYS);
+                assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
             }
         }
     }
