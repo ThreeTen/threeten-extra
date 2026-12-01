@@ -86,8 +86,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <h3>Valid range</h3>
- * The supported range for an instance starts at {@code -999,999,999-01-01 (Accounting)} and ends on the last day
- * of proleptic year {@code +999,999,999 (Accounting)}.
+ * The supported range for an instance starts at {@code -999,998-01-01 (Accounting)} and ends on the last day
+ * of proleptic year {@code +999,999 (Accounting)}.
  * The final month and day, and the corresponding ISO dates, depend on the configuration (year end and leap year rules).
  * Attempting to create or calculate a date outside this range throws {@code DateTimeException}.
  *
@@ -101,13 +101,21 @@ public final class AccountingChronology extends AbstractChronology implements Se
      */
     private static final long serialVersionUID = 7291205177830286973L;
     /**
+     * Range of proleptic years.
+     */
+    static final ValueRange YEAR_RANGE = ValueRange.of(-999_998, 999_999);
+    /**
+     * Range of years-of-era.
+     */
+    private static final ValueRange YOE_RANGE = ValueRange.of(1, 999_999);
+    /**
      * Range of proleptic month for 12-month (period) year.
      */
-    private static final ValueRange PROLEPTIC_MONTH_RANGE_12 = ValueRange.of(-999_999 * 12L, 999_999 * 12L + 11);
+    private static final ValueRange PROLEPTIC_MONTH_RANGE_12 = ValueRange.of(-999_998 * 12L, 999_999 * 12L + 11);
     /**
      * Range of proleptic month for 13-month (period) year.
      */
-    private static final ValueRange PROLEPTIC_MONTH_RANGE_13 = ValueRange.of(-999_999 * 13L, 999_999 * 13L + 12);
+    private static final ValueRange PROLEPTIC_MONTH_RANGE_13 = ValueRange.of(-999_998 * 13L, 999_999 * 13L + 12);
     /**
      * Range of weeks in year.
      */
@@ -531,7 +539,14 @@ public final class AccountingChronology extends AbstractChronology implements Se
         if (!(era instanceof AccountingEra)) {
             throw new ClassCastException("Era must be AccountingEra");
         }
-        return (era == AccountingEra.CE ? yearOfEra : 1 - yearOfEra);
+        if (era == AccountingEra.CE) {
+            return yearOfEra;
+        }
+        try {
+            return Math.subtractExact(1, yearOfEra);
+        } catch (ArithmeticException ex) {
+            throw new DateTimeException("Invalid value for YearOfEra: " + yearOfEra, ex);
+        }
     }
 
     @Override
@@ -542,6 +557,10 @@ public final class AccountingChronology extends AbstractChronology implements Se
     @Override
     public List<Era> eras() {
         return Arrays.asList(AccountingEra.values());
+    }
+
+    private long startOfYearEpochDay(long prolepticYear) {
+        return ((prolepticYear - 1) * 52 + previousLeapYears(prolepticYear)) * 7 - days0001ToIso1970;
     }
 
     //-----------------------------------------------------------------------
@@ -560,6 +579,12 @@ public final class AccountingChronology extends AbstractChronology implements Se
                 return getDivision().getMonthsInYearRange();
             case PROLEPTIC_MONTH:
                 return getDivision() == THIRTEEN_EVEN_MONTHS_OF_4_WEEKS ? PROLEPTIC_MONTH_RANGE_13 : PROLEPTIC_MONTH_RANGE_12;
+            case YEAR:
+                return YEAR_RANGE;
+            case YEAR_OF_ERA:
+                return YOE_RANGE;
+            case EPOCH_DAY:
+                return ValueRange.of(startOfYearEpochDay(YEAR_RANGE.getMinimum()), startOfYearEpochDay(YEAR_RANGE.getMaximum() + 1) - 1);
             default:
                 break;
         }

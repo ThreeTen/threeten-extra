@@ -168,24 +168,24 @@ public class TestAccountingChronologyBuilder {
                         AccountingYearDivision.QUARTERS_OF_PATTERN_4_4_5_WEEKS,
                         leapWeekInMonth,
                         ValueRange.of(1, 4, weeksInMonth.applyAsInt(leapWeekInMonth, 0)),
-                        ValueRange.of(1, 7 * 4, 7 * weeksInMonth.applyAsInt(leapWeekInMonth, 0)),
-                        ValueRange.of(1, 12), ValueRange.of(-999_999 * 12L, 999_999 * 12L + 11) });
+                        ValueRange.of(1, 7 * 4, 7L * weeksInMonth.applyAsInt(leapWeekInMonth, 0)),
+                        ValueRange.of(1, 12), ValueRange.of(-999_998 * 12L, 999_999 * 12L + 11)});
 
         Stream<Object[]> pattern_4_5_4 = IntStream.range(1, 13)
                 .mapToObj((leapWeekInMonth) -> new Object[] {
                         AccountingYearDivision.QUARTERS_OF_PATTERN_4_5_4_WEEKS,
                         leapWeekInMonth,
                         ValueRange.of(1, 4, weeksInMonth.applyAsInt(leapWeekInMonth, 1)),
-                        ValueRange.of(1, 7 * 4, 7 * weeksInMonth.applyAsInt(leapWeekInMonth, 1)),
-                        ValueRange.of(1, 12), ValueRange.of(-999_999 * 12L, 999_999 * 12L + 11) });
+                        ValueRange.of(1, 7 * 4, 7L * weeksInMonth.applyAsInt(leapWeekInMonth, 1)),
+                        ValueRange.of(1, 12), ValueRange.of(-999_998 * 12L, 999_999 * 12L + 11)});
 
         Stream<Object[]> pattern_5_4_4 = IntStream.range(1, 13)
                 .mapToObj((leapWeekInMonth) -> new Object[] {
                         AccountingYearDivision.QUARTERS_OF_PATTERN_5_4_4_WEEKS,
                         leapWeekInMonth,
                         ValueRange.of(1, 4, weeksInMonth.applyAsInt(leapWeekInMonth, 2)),
-                        ValueRange.of(1, 7 * 4, 7 * weeksInMonth.applyAsInt(leapWeekInMonth, 2)),
-                        ValueRange.of(1, 12), ValueRange.of(-999_999 * 12L, 999_999 * 12L + 11) });
+                        ValueRange.of(1, 7 * 4, 7L * weeksInMonth.applyAsInt(leapWeekInMonth, 2)),
+                        ValueRange.of(1, 12), ValueRange.of(-999_998 * 12L, 999_999 * 12L + 11)});
 
         Stream<Object[]> pattern_even_13 = IntStream.range(1, 14)
                 .mapToObj((leapWeekInMonth) -> new Object[] {
@@ -193,7 +193,7 @@ public class TestAccountingChronologyBuilder {
                         leapWeekInMonth,
                         ValueRange.of(1, 4, 5),
                         ValueRange.of(1, 7 * 4, 7 * 5),
-                        ValueRange.of(1, 13), ValueRange.of(-999_999 * 13L, 999_999 * 13L + 12) });
+                        ValueRange.of(1, 13), ValueRange.of(-999_998 * 13L, 999_999 * 13L + 12)});
 
         return Lists.cartesianProduct(
                 Streams.concat(pattern_4_4_5, pattern_4_5_4, pattern_5_4_4, pattern_even_13)
@@ -229,7 +229,32 @@ public class TestAccountingChronologyBuilder {
                 () -> assertEquals(expectedDayOfMonthRange, chronology.range(ChronoField.DAY_OF_MONTH)),
                 () -> assertEquals(ValueRange.of(1, 364, 371), chronology.range(ChronoField.DAY_OF_YEAR)),
                 () -> assertEquals(expectedMonthRange, chronology.range(ChronoField.MONTH_OF_YEAR)),
-                () -> assertEquals(expectedProlepticMonthRange, chronology.range(ChronoField.PROLEPTIC_MONTH)));
+                () -> assertEquals(expectedProlepticMonthRange, chronology.range(ChronoField.PROLEPTIC_MONTH)),
+                () -> assertEquals(ValueRange.of(1, 52, 53), chronology.range(ChronoField.ALIGNED_WEEK_OF_YEAR)),
+                () -> assertEquals(ValueRange.of(-999_998, 999_999), chronology.range(ChronoField.YEAR)),
+                () -> assertEquals(ValueRange.of(1, 999_999), chronology.range(ChronoField.YEAR_OF_ERA)),
+                () -> assertEquals(ChronoField.ERA.range(), chronology.range(ChronoField.ERA)),
+                () -> assertEquals(ChronoField.DAY_OF_WEEK.range(), chronology.range(ChronoField.DAY_OF_WEEK)),
+                () -> assertEquals(ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH.range(), chronology.range(ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH)),
+                () -> assertEquals(ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR.range(), chronology.range(ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR)),
+                () -> assertEquals(chronology.date(-999_998, 1, 1).toEpochDay(), chronology.range(ChronoField.EPOCH_DAY).getMinimum()),
+                () -> assertEquals(chronology.dateYearDay(999_999, chronology.isLeapYear(999_999) ? 371 : 364).toEpochDay(),
+                        chronology.range(ChronoField.EPOCH_DAY).getMaximum()),
+                () -> assertThrows(DateTimeException.class,
+                        () -> chronology.dateEpochDay(chronology.range(ChronoField.EPOCH_DAY).getMinimum() - 1)),
+                () -> assertThrows(DateTimeException.class,
+                        () -> chronology.dateEpochDay(chronology.range(ChronoField.EPOCH_DAY).getMaximum() + 1)),
+                () -> assertEquals(chronology.range(ChronoField.EPOCH_DAY).getMaximum(),
+                        chronology.dateEpochDay(chronology.range(ChronoField.EPOCH_DAY).getMaximum()).toEpochDay()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("data_range")
+    public void test_range_limits(AccountingChronology chronology, ValueRange expectedWeekOfMonthRange,
+            ValueRange expectedDayOfMonthRange, ValueRange expectedMonthRange, ValueRange expectedProlepticMonthRange) {
+        AccountingDate min = chronology.dateYearDay(-999_998, 1);
+        AccountingDate max = chronology.dateEpochDay(chronology.range(ChronoField.EPOCH_DAY).getMaximum());
+        RangeLimitAssertions.assertNarrowRangeLimits(chronology, min, max);
     }
 
     @ParameterizedTest
@@ -241,7 +266,7 @@ public class TestAccountingChronologyBuilder {
                                 AccountingDate.of(chronology, 2011 - yearOffset, month, 15).range(ChronoField.DAY_OF_MONTH),
                                 () -> String.format("day of month for month %d ", month)),
                         () -> assertEquals(
-                                ValueRange.of(1, weeksInMonth[month - 1] * 7 + (month == leapWeekInMonth ? 7 : 0)),
+                                ValueRange.of(1, weeksInMonth[month - 1] * 7L + (month == leapWeekInMonth ? 7 : 0)),
                                 AccountingDate.of(chronology, 2012 - yearOffset, month, 15).range(ChronoField.DAY_OF_MONTH),
                                 () -> String.format("leap year day of month for month %d ", month)),
                         () -> assertEquals(ValueRange.of(1, weeksInMonth[month - 1]),

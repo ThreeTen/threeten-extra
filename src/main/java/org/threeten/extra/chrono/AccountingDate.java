@@ -36,6 +36,7 @@ import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.YEAR;
 import static org.threeten.extra.chrono.AccountingChronology.DAY_OF_YEAR_RANGE;
+import static org.threeten.extra.chrono.AccountingChronology.YEAR_RANGE;
 
 import java.io.Serializable;
 import java.time.Clock;
@@ -229,7 +230,7 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
      */
     static AccountingDate ofYearDay(AccountingChronology chronology, int prolepticYear, int dayOfYear) {
         Objects.requireNonNull(chronology, "A previously setup chronology is required.");
-        YEAR.checkValidValue(prolepticYear);
+        YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
         DAY_OF_YEAR_RANGE.checkValidValue(dayOfYear, DAY_OF_YEAR);
         boolean leap = chronology.isLeapYear(prolepticYear);
         if (dayOfYear > WEEKS_IN_YEAR * DAYS_IN_WEEK && !leap) {
@@ -255,7 +256,7 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
      *  NullPointerException if an AccountingChronology was not provided
      */
     static AccountingDate ofEpochDay(AccountingChronology chronology, long epochDay) {
-        checkEpochDay(epochDay);
+        chronology.range(EPOCH_DAY).checkValidValue(epochDay, EPOCH_DAY);
         // Use Accounting 1 to help with 0-counts.  Leap years can occur at any time.
         long accountingEpochDay = epochDay + chronology.getDays0001ToIso1970();
 
@@ -278,11 +279,6 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
         return ofYearDay(chronology, year + 400 * longCycle, daysInLongCycle - yearStart + 1);
     }
 
-    @Override
-    int lengthOfMonth(int prolepticYear, int month) {
-        return lengthOfMonth(chronology, prolepticYear, month);
-    }
-
     private static int lengthOfMonth(AccountingChronology chronology, int prolepticYear, int month) {
         return (chronology.isLeapYear(prolepticYear) ? chronology.getDivision().getWeeksInMonth(month, chronology.getLeapWeekInMonth())
                 : chronology.getDivision().getWeeksInMonth(month)) * DAYS_IN_WEEK;
@@ -300,11 +296,12 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
      */
     static AccountingDate create(AccountingChronology chronology, int prolepticYear, int month, int dayOfMonth) {
         Objects.requireNonNull(chronology, "A previously setup chronology is required.");
-        YEAR.checkValidValue(prolepticYear);
+        YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
         chronology.range(MONTH_OF_YEAR).checkValidValue(month, MONTH_OF_YEAR);
 
         if (dayOfMonth < 1 || dayOfMonth > lengthOfMonth(chronology, prolepticYear, month)) {
-            if (month == chronology.getLeapWeekInMonth() && dayOfMonth < (chronology.getDivision().getWeeksInMonth(month) + 1) * DAYS_IN_WEEK
+            if (month == chronology.getLeapWeekInMonth() && dayOfMonth >= 1
+                    && dayOfMonth <= (chronology.getDivision().getWeeksInMonth(month) + 1) * DAYS_IN_WEEK
                     && !chronology.isLeapYear(prolepticYear)) {
                 throw new DateTimeException("Invalid date '" + month + "/" + dayOfMonth + "' as '" + prolepticYear + "' is not a leap year");
             } else {
@@ -359,9 +356,15 @@ public final class AccountingDate extends AbstractDate implements ChronoLocalDat
 
     @Override
     int getDayOfYear() {
-        int weeksAtStartOfMonth = (isLeapYear() ? chronology.getDivision().getWeeksAtStartOfMonth(month, chronology.getLeapWeekInMonth())
-                : chronology.getDivision().getWeeksAtStartOfMonth(month));
+        int weeksAtStartOfMonth = isLeapYear() ?
+                chronology.getDivision().getWeeksAtStartOfMonth(month, chronology.getLeapWeekInMonth()) :
+                chronology.getDivision().getWeeksAtStartOfMonth(month);
         return weeksAtStartOfMonth * DAYS_IN_WEEK + day;
+    }
+
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
+        return lengthOfMonth(chronology, prolepticYear, month);
     }
 
     @Override
