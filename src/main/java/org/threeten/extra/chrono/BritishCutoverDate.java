@@ -41,12 +41,11 @@ import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -56,7 +55,6 @@ import java.time.temporal.TemporalQuery;
 import java.time.temporal.TemporalUnit;
 import java.time.temporal.ValueRange;
 import java.util.Objects;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -411,10 +409,20 @@ public final class BritishCutoverDate
      */
     @Override
     public int lengthOfMonth() {
+        // optimisation
         if (isCutoverMonth()) {
             return 19;
         }
         return (julianDate != null ? julianDate.lengthOfMonth() : isoDate.lengthOfMonth());
+    }
+
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
+        if (prolepticYear == CUTOVER_YEAR && month == 9) {
+            return 19;
+        }
+        return (prolepticYear < CUTOVER_YEAR ? JulianChronology.INSTANCE.date(prolepticYear, month, 1).lengthOfMonth() :
+                YearMonth.of(prolepticYear, month).lengthOfMonth());
     }
 
     /**
@@ -423,7 +431,7 @@ public final class BritishCutoverDate
      * This returns the length of the year in days.
      * This takes into account the cutover, returning 355 in 1752.
      *
-     * @return the length of the month in days, from 19 to 31
+     * @return the length of the year in days, from 355 to 366
      */
     @Override
     public int lengthOfYear() {
@@ -472,22 +480,7 @@ public final class BritishCutoverDate
         return (ChronoLocalDateTime<BritishCutoverDate>) super.atTime(localTime);
     }
 
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return super.until(BritishCutoverDate.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(BritishCutoverDate.from(endDateExclusive));
-    }
-
     //-----------------------------------------------------------------------
-    @Override
-    public long toEpochDay() {
-        return isoDate.toEpochDay();
-    }
-
     @SuppressWarnings("unchecked")
     @Override
     public <R extends @Nullable Object> R query(TemporalQuery<R> query) {
@@ -495,6 +488,12 @@ public final class BritishCutoverDate
             return (R) isoDate;
         }
         return super.query(query);
+    }
+
+    //-----------------------------------------------------------------------
+    @Override
+    public long toEpochDay() {
+        return isoDate.toEpochDay();
     }
 
     //-------------------------------------------------------------------------

@@ -41,9 +41,7 @@ import static org.threeten.extra.chrono.Symmetry454Chronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.DAY_OF_MONTH_RANGE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.DAY_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.INSTANCE;
-import static org.threeten.extra.chrono.Symmetry454Chronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.Symmetry454Chronology.MONTH_OF_YEAR_RANGE;
-import static org.threeten.extra.chrono.Symmetry454Chronology.WEEKS_IN_MONTH;
 import static org.threeten.extra.chrono.Symmetry454Chronology.YEARS_IN_CYCLE;
 import static org.threeten.extra.chrono.Symmetry454Chronology.YEAR_RANGE;
 
@@ -55,10 +53,8 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.chrono.IsoEra;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -348,15 +344,6 @@ public final class Symmetry454Date
         return dayOfYear;
     }
 
-    @Override
-    int lengthOfYearInMonths() {
-        return MONTHS_IN_YEAR;
-    }
-
-    long getProlepticWeek() {
-        return getProlepticMonth() * WEEKS_IN_MONTH + ((getDayOfMonth() - 1) / DAYS_IN_WEEK) - 1;
-    }
-
     /**
      * Checks if the date is within the leap week.
      * 
@@ -364,12 +351,6 @@ public final class Symmetry454Date
      */
     public boolean isLeapWeek() {
         return isLeapYear() && this.dayOfYear > DAYS_IN_YEAR;
-    }
-
-    @Override
-    Symmetry454Date resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        int day = Math.min(dayOfMonth, lengthOfMonth(newYear, newMonth));
-        return create(newYear, newMonth, day);
     }
 
     //-----------------------------------------------------------------------
@@ -411,10 +392,11 @@ public final class Symmetry454Date
      */
     @Override
     public int lengthOfMonth() {
-        return lengthOfMonth(prolepticYear, month);
+        return super.lengthOfMonth();
     }
 
-    private static int lengthOfMonth(int prolepticYear, int month) {
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
         if (INSTANCE.isLeapYear(prolepticYear) && month == 12) {
             return DAYS_IN_MONTH_LONG;
         }
@@ -445,11 +427,6 @@ public final class Symmetry454Date
         return (Symmetry454Date) super.with(field, newValue);
     }
 
-    @Override
-    Symmetry454Date withDayOfMonth(int newValue) {
-        return (Symmetry454Date) plusDays(newValue - getDayOfMonth());
-    }
-
     //-----------------------------------------------------------------------
     @Override
     public Symmetry454Date plus(TemporalAmount amount) {
@@ -476,16 +453,6 @@ public final class Symmetry454Date
     @SuppressWarnings("unchecked")
     public ChronoLocalDateTime<Symmetry454Date> atTime(LocalTime localTime) {
         return (ChronoLocalDateTime<Symmetry454Date>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return until(Symmetry454Date.from(endExclusive), unit);
-    }
-
-    @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        return super.doUntil(Symmetry454Date.from(endDateExclusive));
     }
 
     //-----------------------------------------------------------------------

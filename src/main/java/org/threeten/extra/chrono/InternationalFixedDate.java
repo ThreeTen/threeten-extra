@@ -303,7 +303,7 @@ public final class InternationalFixedDate
      * Consistency check for dates manipulations after calls to
      *   {@link #plus(long, TemporalUnit)},
      *   {@link #minus(long, TemporalUnit)},
-     *   {@link #until(AbstractDate, TemporalUnit)} or
+     *   {@link #until(Temporal, TemporalUnit)} or
      *   {@link #with(TemporalField, long)}.
      *
      * @param prolepticYear  the International fixed proleptic-year
@@ -515,11 +515,13 @@ public final class InternationalFixedDate
      */
     @Override
     public int lengthOfMonth() {
-        return (isLongMonth() ? DAYS_IN_LONG_MONTH : DAYS_IN_MONTH);
+        return super.lengthOfMonth();
     }
 
-    private boolean isLongMonth() {
-        return month == 13 || (month == 6 && isLeapYear);
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
+        boolean longMonth = month == 13 || (month == 6 && getChronology().isLeapYear(prolepticYear));
+        return (longMonth ? DAYS_IN_LONG_MONTH : DAYS_IN_MONTH);
     }
 
     /**
@@ -635,11 +637,6 @@ public final class InternationalFixedDate
         return (ChronoLocalDateTime<InternationalFixedDate>) super.atTime(localTime);
     }
 
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return until(InternationalFixedDate.from(endExclusive), unit);
-    }
-
     /**
      * Get the number of years from this date to the given day.
      *
@@ -663,7 +660,7 @@ public final class InternationalFixedDate
     }
 
     @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
+    ChronoPeriod doUntil(AbstractDate endDateExclusive) {
         InternationalFixedDate end = InternationalFixedDate.from(endDateExclusive);
         int years = Math.toIntExact(yearsUntil(end));
         // Get to the same "whole" year.

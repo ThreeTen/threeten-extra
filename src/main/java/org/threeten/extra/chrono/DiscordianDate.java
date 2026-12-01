@@ -55,7 +55,6 @@ import java.time.chrono.ChronoLocalDateTime;
 import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -405,6 +404,11 @@ public final class DiscordianDate
     }
 
     @Override
+    AbstractDate withDayOfMonth(int newValue) {
+        return resolvePrevious(getProlepticYear(), getMonth(), newValue);
+    }
+
+    @Override
     DiscordianDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
         return resolvePreviousValid(newYear, newMonth, dayOfMonth);
     }
@@ -502,7 +506,7 @@ public final class DiscordianDate
     }
 
     @Override
-    public int lengthOfMonth() {
+    int lengthOfMonth(int prolepticYear, int month) {
         return month == 0 ? 1 : DAYS_IN_MONTH;
     }
 
@@ -661,18 +665,13 @@ public final class DiscordianDate
     }
 
     @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return until(DiscordianDate.from(endExclusive), unit);
-    }
-
-    @Override
-    long until(AbstractDate end, TemporalUnit unit) {
+    long doUntil(AbstractDate end, TemporalUnit unit) {
         if (unit instanceof ChronoUnit) {
             if (unit == ChronoUnit.WEEKS) {
                 return weeksUntil(DiscordianDate.from(end));
             }
         }
-        return super.until(end, unit);
+        return super.doUntil(end, unit);
     }
 
     long weeksUntil(DiscordianDate end) {
@@ -696,8 +695,8 @@ public final class DiscordianDate
     }
 
     @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        long monthsUntil = monthsUntil(DiscordianDate.from(endDateExclusive));
+    ChronoPeriod doUntil(AbstractDate endDateExclusive) {
+        long monthsUntil = monthsUntil(endDateExclusive);
 
         int years = Math.toIntExact(monthsUntil / MONTHS_IN_YEAR);
         int months = (int) (monthsUntil % MONTHS_IN_YEAR);

@@ -50,11 +50,6 @@ abstract class AbstractNileDate
     abstract int getEpochDayDifference();
 
     @Override
-    AbstractDate withDayOfMonth(int newValue) {
-        return plusDays(newValue - getDayOfMonth());
-    }
-
-    @Override
     int getDayOfYear() {
         return (getMonth() - 1) * 30 + getDayOfMonth();
     }
@@ -75,8 +70,13 @@ abstract class AbstractNileDate
      */
     @Override
     public int lengthOfMonth() {
-        if (getMonth() == 13) {
-            return (isLeapYear() ? 6 : 5);
+        return super.lengthOfMonth();
+    }
+
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
+        if (month == 13) {
+            return (getChronology().isLeapYear(prolepticYear) ? 6 : 5);
         }
         return 30;
     }

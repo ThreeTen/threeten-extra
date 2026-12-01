@@ -51,7 +51,6 @@ import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
 import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -395,11 +394,6 @@ public final class PaxDate
         return MONTHS_IN_YEAR + (isLeapYear() ? 1 : 0);
     }
 
-    @Override
-    PaxDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
-    }
-
     /**
      * Get the proleptic month from the start of the epoch (Pax 0000).
      *
@@ -408,6 +402,11 @@ public final class PaxDate
     @Override
     long getProlepticMonth() {
         return ((long) getProlepticYear()) * MONTHS_IN_YEAR + getLeapYearsBefore(getProlepticYear()) + month - 1;
+    }
+
+    @Override
+    PaxDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
+        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
     }
 
     //-----------------------------------------------------------------------
@@ -447,8 +446,13 @@ public final class PaxDate
      */
     @Override
     public int lengthOfMonth() {
+        return super.lengthOfMonth();
+    }
+
+    @Override
+    int lengthOfMonth(int prolepticYear, int month) {
         if (month == 13) {
-            return (isLeapYear() ? DAYS_IN_WEEK : DAYS_IN_MONTH);
+            return (getChronology().isLeapYear(prolepticYear) ? DAYS_IN_WEEK : DAYS_IN_MONTH);
         }
         return DAYS_IN_MONTH;
     }
@@ -462,11 +466,6 @@ public final class PaxDate
     @Override
     public PaxDate with(TemporalAdjuster adjuster) {
         return (PaxDate) adjuster.adjustInto(this);
-    }
-
-    @Override
-    AbstractDate withDayOfMonth(int newValue) {
-        return plusDays(newValue - getDayOfMonth());
     }
 
     @Override
@@ -498,6 +497,24 @@ public final class PaxDate
         return (PaxDate) super.plus(amountToAdd, unit);
     }
 
+    @Override
+    public PaxDate minus(TemporalAmount amount) {
+        return (PaxDate) amount.subtractFrom(this);
+    }
+
+    @Override
+    public PaxDate minus(long amountToSubtract, TemporalUnit unit) {
+        return (PaxDate) super.minus(amountToSubtract, unit);
+    }
+
+    //-------------------------------------------------------------------------
+    @Override  // for covariant return type
+    @SuppressWarnings("unchecked")
+    public ChronoLocalDateTime<PaxDate> atTime(LocalTime localTime) {
+        return (ChronoLocalDateTime<PaxDate>) super.atTime(localTime);
+    }
+
+    //-------------------------------------------------------------------------
     /**
      * Returns a copy of this {@code PaxDate} with the specified period in years added.
      * <p>
@@ -579,28 +596,6 @@ public final class PaxDate
     }
 
     @Override
-    public PaxDate minus(TemporalAmount amount) {
-        return (PaxDate) amount.subtractFrom(this);
-    }
-
-    @Override
-    public PaxDate minus(long amountToSubtract, TemporalUnit unit) {
-        return (PaxDate) super.minus(amountToSubtract, unit);
-    }
-
-    //-------------------------------------------------------------------------
-    @Override  // for covariant return type
-    @SuppressWarnings("unchecked")
-    public ChronoLocalDateTime<PaxDate> atTime(LocalTime localTime) {
-        return (ChronoLocalDateTime<PaxDate>) super.atTime(localTime);
-    }
-
-    @Override
-    public long until(Temporal endExclusive, TemporalUnit unit) {
-        return until(PaxDate.from(endExclusive), unit);
-    }
-
-    @Override
     long yearsUntil(AbstractDate baseEnd) {
         PaxDate end = PaxDate.from(baseEnd);
         // if either date is after the inserted leap month, and the other year isn't leap, simulate the effect of the inserted month
@@ -615,13 +610,12 @@ public final class PaxDate
     }
 
     @Override
-    public ChronoPeriod until(ChronoLocalDate endDateExclusive) {
-        PaxDate end = PaxDate.from(endDateExclusive);
-        int years = Math.toIntExact(yearsUntil(end));
+    ChronoPeriod doUntil(AbstractDate endDateExclusive) {
+        int years = Math.toIntExact(yearsUntil(endDateExclusive));
         // Get to the same "whole" year.
         PaxDate sameYearEnd = this.plusYears(years);
-        int months = (int) sameYearEnd.monthsUntil(end);
-        int days = (int) sameYearEnd.plusMonths(months).daysUntil(end);
+        int months = (int) sameYearEnd.monthsUntil(endDateExclusive);
+        int days = (int) sameYearEnd.plusMonths(months).daysUntil(endDateExclusive);
         return getChronology().period(years, months, days);
     }
 
