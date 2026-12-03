@@ -89,6 +89,14 @@
         Fix calculation of backwards periods in `until(ChronoLocalDate)`.
         These alterations could be considered breaking changes.
       </action>
+      <action dev="jodastephen" type="fix" issue="473">
+        Fix Accounting chronology.
+        Reduce the range of valid years to -999,998 to +999,999.
+        Return correct range for epoch-day.
+        Validate `prolepticYear` correctly.
+        Return correct error message on construction.
+        These alterations could be considered breaking changes.
+      </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.
       </action>

@@ -39,6 +39,7 @@ import static java.time.temporal.ChronoField.DAY_OF_MONTH;
 import static java.time.temporal.ChronoField.DAY_OF_WEEK;
 import static java.time.temporal.ChronoField.DAY_OF_YEAR;
 import static java.time.temporal.ChronoField.ERA;
+import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.MINUTE_OF_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.PROLEPTIC_MONTH;
@@ -68,6 +69,7 @@ import java.time.Period;
 import java.time.chrono.ChronoPeriod;
 import java.time.chrono.Era;
 import java.time.chrono.IsoEra;
+import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAdjusters;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalUnit;
@@ -106,6 +108,83 @@ public class TestAccountingChronology {
     @Test
     public void test_chronology_of_name_id() {
         assertNull(INSTANCE.getCalendarType());
+    }
+
+    @Test
+    public void test_range_limits() {
+        AccountingDate min = INSTANCE.dateYearDay(-999_998, 1);
+        AccountingDate max = INSTANCE.dateEpochDay(INSTANCE.range(EPOCH_DAY).getMaximum());
+        ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
+        assertEquals(epochDayRange, INSTANCE.range(EPOCH_DAY));
+        assertEquals(epochDayRange, min.range(EPOCH_DAY));
+        assertEquals(epochDayRange, max.range(EPOCH_DAY));
+        RangeLimitAssertions.assertNarrowRangeLimits(INSTANCE, min, max);
+    }
+
+    @Test
+    public void test_range_allChronoFields() {
+        AccountingDate date = INSTANCE.date(2012, 6, 8);
+        for (ChronoField field : ChronoField.values()) {
+            ValueRange expected = field.isDateBased() ? INSTANCE.range(field) : field.range();
+            assertEquals(expected, INSTANCE.range(field), field.toString());
+            if (field.isDateBased()) {
+                assertTrue(date.range(field).getMinimum() >= expected.getMinimum(), field.toString());
+                assertTrue(date.range(field).getMaximum() <= expected.getMaximum(), field.toString());
+            } else {
+                assertThrows(UnsupportedTemporalTypeException.class, () -> date.range(field), field.toString());
+            }
+        }
+    }
+
+    @Test
+    public void test_range_year() {
+        assertEquals(-999_998, INSTANCE.range(YEAR).getMinimum());
+        assertEquals(999_999, INSTANCE.range(YEAR).getMaximum());
+        assertEquals(999_999, INSTANCE.range(YEAR_OF_ERA).getMaximum());
+        assertEquals(INSTANCE.dateYearDay(-999_998, 1).toEpochDay(), INSTANCE.range(EPOCH_DAY).getMinimum());
+        assertEquals(INSTANCE.dateYearDay(999_999, 364).toEpochDay(), INSTANCE.range(EPOCH_DAY).getMaximum());
+        for (int year : new int[] {-999_998, 999_999}) {
+            AccountingDate first = INSTANCE.dateYearDay(year, 1);
+            AccountingDate last = INSTANCE.dateYearDay(year, INSTANCE.isLeapYear(year) ? 371 : 364);
+            assertEquals(first, INSTANCE.dateEpochDay(first.toEpochDay()));
+            assertEquals(last, INSTANCE.dateEpochDay(last.toEpochDay()));
+        }
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(1_000_000, 1, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(-1_000_000, 1, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.dateYearDay(1_000_000, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.dateEpochDay(INSTANCE.dateYearDay(999_999, 364).toEpochDay() + 400));
+        assertThrows(DateTimeException.class, () -> INSTANCE.dateEpochDay(INSTANCE.dateYearDay(-999_998, 1).toEpochDay() - 400));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(999_999, 1, 1).plus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(-999_998, 1, 1).minus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(999_999, 13, 1).plus(1, MONTHS).plus(1, MONTHS));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(-999_998, 1, 1).with(ERA, 1).with(YEAR_OF_ERA, 1_000_000));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(999_999, 1, 1).with(YEAR, 1_000_000));
+    }
+
+    @Test
+    public void test_prolepticYear_bce_overflow() {
+        assertEquals(1, INSTANCE.prolepticYear(AccountingEra.BCE, 0));
+        assertThrows(DateTimeException.class, () -> INSTANCE.prolepticYear(AccountingEra.BCE, Integer.MIN_VALUE));
+    }
+
+    @Test
+    public void test_create_invalidLeapWeekDayMessages() {
+        int year = 2001;
+        while (INSTANCE.isLeapYear(year)) {
+            year++;
+        }
+        final int y = year;
+        // month 13 has 4 weeks (28 days), 5 in a leap year (35 days)
+        for (int day = 29; day <= 35; day++) {
+            final int d = day;
+            DateTimeException ex = assertThrows(DateTimeException.class, () -> INSTANCE.date(y, 13, d));
+            assertTrue(ex.getMessage().contains("not a leap year"), ex.getMessage());
+        }
+        for (int day : new int[] {-1, 0, 36}) {
+            final int d = day;
+            DateTimeException ex = assertThrows(DateTimeException.class, () -> INSTANCE.date(y, 13, d));
+            assertFalse(ex.getMessage().contains("not a leap year"), ex.getMessage());
+        }
     }
 
     //-----------------------------------------------------------------------
@@ -520,7 +599,25 @@ public class TestAccountingChronology {
             {2011, 13, 23, DAY_OF_MONTH, 1, 28},
             {2011, 13, 23, DAY_OF_YEAR, 1, 364},
             {2011, 13, 23, ALIGNED_WEEK_OF_MONTH, 1, 4},
+
+            {2012, 1, 23, ALIGNED_WEEK_OF_YEAR, 1, 53},
+            {2011, 1, 23, ALIGNED_WEEK_OF_YEAR, 1, 52},
+            {2012, 1, 23, MONTH_OF_YEAR, 1, 13},
+            {2011, 1, 23, MONTH_OF_YEAR, 1, 13},
+            {2012, 1, 23, DAY_OF_WEEK, 1, 7},
+            {2012, 1, 23, ALIGNED_DAY_OF_WEEK_IN_MONTH, 1, 7},
+            {2012, 1, 23, ALIGNED_DAY_OF_WEEK_IN_YEAR, 1, 7},
+            {2012, 1, 23, ERA, 0, 1},
+            {2012, 1, 23, YEAR, -999_998, 999_999},
+            {2012, 1, 23, YEAR_OF_ERA, 1, 999_999},
         };
+    }
+
+    @Test
+    public void test_range_chronologyDelegated() {
+        AccountingDate date = INSTANCE.date(2012, 1, 23);
+        assertEquals(INSTANCE.range(PROLEPTIC_MONTH), date.range(PROLEPTIC_MONTH));
+        assertEquals(INSTANCE.range(EPOCH_DAY), date.range(EPOCH_DAY));
     }
 
     @ParameterizedTest
@@ -719,6 +816,117 @@ public class TestAccountingChronology {
     }
 
     @Test
+    public void test_plus_clamped() {
+        assertEquals(INSTANCE.date(2013, 13, 28), INSTANCE.date(2012, 13, 35).plus(1, YEARS));
+        assertEquals(INSTANCE.date(2011, 13, 28), INSTANCE.date(2012, 13, 35).plus(-1, YEARS));
+        assertEquals(INSTANCE.date(2011, 13, 28), INSTANCE.date(2012, 13, 35).minus(1, YEARS));
+        assertEquals(INSTANCE.date(2012, 12, 28), INSTANCE.date(2012, 13, 35).minus(1, MONTHS));
+        assertEquals(INSTANCE.date(2012, 13, 35), INSTANCE.date(2012, 13, 35).plus(0, YEARS));
+    }
+
+    @Test
+    public void test_minus_sameAsPlusNegative() {
+        AccountingDate base = INSTANCE.date(2012, 13, 35);
+        for (TemporalUnit unit : new TemporalUnit[] {DAYS, WEEKS, MONTHS, YEARS, DECADES, CENTURIES, MILLENNIA}) {
+            for (long amount : new long[] {-13, -1, 0, 1, 13}) {
+                assertEquals(base.plus(-amount, unit), base.minus(amount, unit));
+            }
+        }
+    }
+
+    @Test
+    public void test_plus_outOfRange() {
+        AccountingDate min = INSTANCE.dateYearDay(-999_998, 1);
+        AccountingDate max = INSTANCE.dateEpochDay(INSTANCE.range(EPOCH_DAY).getMaximum());
+        assertEquals(max, max.plus(0, DAYS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, DAYS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, DAYS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, WEEKS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, MONTHS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, MONTHS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, YEARS));
+        assertThrows(DateTimeException.class, () -> max.plus(1, DECADES));
+        assertThrows(DateTimeException.class, () -> max.plus(1, CENTURIES));
+        assertThrows(DateTimeException.class, () -> max.plus(1, MILLENNIA));
+        assertThrows(DateTimeException.class, () -> max.plus(1, ERAS));
+        assertThrows(DateTimeException.class, () -> min.minus(1, ERAS));
+    }
+
+    @Test
+    public void test_plus_overflow() {
+        AccountingDate base = INSTANCE.date(2012, 6, 8);
+        assertThrows(ArithmeticException.class, () -> base.plus(Long.MAX_VALUE, DECADES));
+        assertThrows(ArithmeticException.class, () -> base.plus(Long.MAX_VALUE, CENTURIES));
+        assertThrows(ArithmeticException.class, () -> base.plus(Long.MAX_VALUE, MILLENNIA));
+        assertThrows(ArithmeticException.class, () -> base.plus(Long.MAX_VALUE, WEEKS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, DAYS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, YEARS));
+        assertThrows(RuntimeException.class, () -> base.plus(Long.MAX_VALUE, MONTHS));
+        assertThrows(RuntimeException.class, () -> base.minus(Long.MIN_VALUE, DAYS));
+        assertThrows(RuntimeException.class, () -> base.minus(Long.MIN_VALUE, YEARS));
+    }
+
+    @Test
+    public void test_prolepticYear_dateRange() {
+        assertEquals(INSTANCE.dateYearDay(999_999, 1), INSTANCE.dateYearDay(AccountingEra.CE, 999_999, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.dateYearDay(AccountingEra.CE, 1_000_000, 1));
+        assertEquals(INSTANCE.dateYearDay(-999_998, 1), INSTANCE.dateYearDay(AccountingEra.BCE, 999_999, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.dateYearDay(AccountingEra.BCE, 1_000_000, 1));
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(AccountingEra.BCE, Integer.MIN_VALUE, 1, 1));
+    }
+
+    public static Object[][] data_with_bad() {
+        return new Object[][] {
+            {2012, 6, 8, DAY_OF_WEEK, 0},
+            {2012, 6, 8, DAY_OF_WEEK, 8},
+            {2012, 6, 8, DAY_OF_MONTH, 0},
+            {2012, 6, 8, DAY_OF_MONTH, 36},
+            {2012, 6, 8, DAY_OF_YEAR, 0},
+            {2012, 6, 8, DAY_OF_YEAR, 372},
+            {2011, 6, 8, DAY_OF_YEAR, 372},
+            {2012, 6, 8, ALIGNED_WEEK_OF_MONTH, 0},
+            {2012, 6, 8, ALIGNED_WEEK_OF_MONTH, 6},
+            {2012, 6, 8, ALIGNED_WEEK_OF_YEAR, 0},
+            {2012, 6, 8, ALIGNED_WEEK_OF_YEAR, 54},
+            {2012, 6, 8, MONTH_OF_YEAR, 0},
+            {2012, 6, 8, MONTH_OF_YEAR, 14},
+            {2012, 6, 8, YEAR, 1_000_000},
+            {2012, 6, 8, YEAR, -999_999},
+            {2012, 6, 8, YEAR_OF_ERA, 0},
+            {2012, 6, 8, YEAR_OF_ERA, 1_000_000},
+            {2012, 6, 8, ERA, 2},
+            {2012, 6, 8, ERA, -1},
+            {2012, 6, 8, EPOCH_DAY, Long.MAX_VALUE},
+            {2012, 6, 8, EPOCH_DAY, Long.MIN_VALUE},
+            {2012, 6, 8, PROLEPTIC_MONTH, 1_000_000 * 13L},
+        };
+    }
+
+    @ParameterizedTest
+    @MethodSource("data_with_bad")
+    public void test_with_TemporalField_badValue(int year, int month, int dom, TemporalField field, long value) {
+        assertThrows(DateTimeException.class, () -> INSTANCE.date(year, month, dom).with(field, value));
+    }
+
+    @Test
+    public void test_until_Period_plusIsInverse() {
+        AccountingDate[] dates = {
+            INSTANCE.date(2011, 13, 28), INSTANCE.date(2012, 12, 28), INSTANCE.date(2012, 13, 35), INSTANCE.date(2013, 1, 1),
+            INSTANCE.date(2012, 1, 1), INSTANCE.date(2013, 13, 28), INSTANCE.date(-4, 13, 28), INSTANCE.date(0, 6, 15),
+            INSTANCE.date(1, 1, 1),
+        };
+        for (AccountingDate start : dates) {
+            for (AccountingDate end : dates) {
+                if (!end.isBefore(start)) {
+                    assertEquals(end, start.plus(start.until(end)), start + " -> " + end);
+                    assertEquals(start.until(end, MONTHS) / 13, start.until(end, YEARS));
+                }
+            }
+        }
+    }
+
+    @Test
     public void test_plus_TemporalUnit_unsupported() {
         assertThrows(UnsupportedTemporalTypeException.class, () -> INSTANCE.date(2012, 6, 28).plus(0, MINUTES));
     }
@@ -899,18 +1107,5 @@ public class TestAccountingChronology {
     }
 
     //-----------------------------------------------------------------------
-    @Test
-    public void test_range_limits() {
-        AccountingDate min = AccountingDate.from(INSTANCE, LocalDate.MIN);
-        assertEquals(min, INSTANCE.dateEpochDay(min.toEpochDay()));
-        assertThrows(DateTimeException.class, () -> INSTANCE.dateEpochDay(min.toEpochDay() - 1));
-        assertThrows(DateTimeException.class, () -> INSTANCE.dateEpochDay(LocalDate.MAX.toEpochDay() + 1));
-        assertThrows(DateTimeException.class, () -> min.minus(1, DAYS));
-        assertThrows(DateTimeException.class, () -> min.minus(1_000_000_000, YEARS));
-        assertThrows(DateTimeException.class, () -> INSTANCE.date(LocalDate.MAX));
-        assertThrows(DateTimeException.class, () -> INSTANCE.date(LocalDate.MAX).plus(1, DAYS));
-        assertThrows(DateTimeException.class, () -> AccountingDate.of(INSTANCE, -1_000_000_000, 1, 1));
-        assertThrows(DateTimeException.class, () -> AccountingDate.of(INSTANCE, 1_000_000_000, 1, 1));
-    }
 
 }
