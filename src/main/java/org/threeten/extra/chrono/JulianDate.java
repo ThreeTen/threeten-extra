@@ -74,9 +74,21 @@ public final class JulianDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code JulianDate}, '-999998-01-01 (Julian)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final JulianDate MIN = new JulianDate(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code JulianDate}, '+999999-12-31 (Julian)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final JulianDate MAX = new JulianDate(999_999, 12, 31);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -7920528871688876868L;
+
     /**
      * The difference between the ISO and Julian epoch day count (Julian 0001-01-01 to ISO 1970-01-01).
      */

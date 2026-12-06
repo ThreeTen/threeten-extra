@@ -1501,13 +1501,9 @@ public class TestBritishCutoverChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        BritishCutoverDate min = BritishCutoverDate.of(-999_998, 1, 1);
-        BritishCutoverDate max = BritishCutoverDate.of(999_999, 12, 31);
-        ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
-        assertEquals(epochDayRange, BritishCutoverChronology.INSTANCE.range(EPOCH_DAY));
-        assertEquals(epochDayRange, min.range(EPOCH_DAY));
-        assertEquals(epochDayRange, max.range(EPOCH_DAY));
-        RangeLimitAssertions.assertNarrowRangeLimits(BritishCutoverChronology.INSTANCE, min, max);
+        assertEquals(BritishCutoverDate.MIN, BritishCutoverDate.of(-999_998, 1, 1));
+        assertEquals(BritishCutoverDate.MAX, BritishCutoverDate.of(999_999, 12, 31));
+        RangeLimitAssertions.assertNarrowRangeLimits(BritishCutoverChronology.INSTANCE, BritishCutoverDate.MIN, BritishCutoverDate.MAX);
         assertThrows(DateTimeException.class, () -> BritishCutoverDate.of(-999_999, 1, 1));
         assertThrows(DateTimeException.class, () -> BritishCutoverDate.of(1_000_000, 1, 1));
     }

@@ -1943,9 +1943,9 @@ public class TestInternationalFixedChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        InternationalFixedDate min = InternationalFixedDate.ofYearDay(1, 1);
-        InternationalFixedDate max = InternationalFixedDate.ofYearDay(999_999, 365);
-        RangeLimitAssertions.assertNarrowRangeLimits(CHRONOLOGY, min, max);
+        assertEquals(InternationalFixedDate.MIN, InternationalFixedDate.of(1, 1, 1));
+        assertEquals(InternationalFixedDate.MAX, InternationalFixedDate.of(999_999, 13, 29));
+        RangeLimitAssertions.assertNarrowRangeLimits(InternationalFixedChronology.INSTANCE, InternationalFixedDate.MIN, InternationalFixedDate.MAX);
         assertThrows(DateTimeException.class, () -> InternationalFixedDate.ofYearDay(0, 1));
         assertThrows(DateTimeException.class, () -> InternationalFixedDate.ofYearDay(1_000_000, 1));
     }

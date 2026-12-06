@@ -38,7 +38,6 @@ import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_YEAR;
 import static java.time.temporal.ChronoField.DAY_OF_MONTH;
 import static java.time.temporal.ChronoField.DAY_OF_WEEK;
 import static java.time.temporal.ChronoField.DAY_OF_YEAR;
-import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.ERA;
 import static java.time.temporal.ChronoField.MINUTE_OF_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
@@ -60,6 +59,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.common.testing.EqualsTester;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -75,12 +75,9 @@ import java.time.temporal.UnsupportedTemporalTypeException;
 import java.time.temporal.ValueRange;
 import java.time.temporal.WeekFields;
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import com.google.common.testing.EqualsTester;
 
 /**
  * Test.
@@ -834,15 +831,11 @@ public class TestEthiopicChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        EthiopicDate min = EthiopicDate.of(-999_998, 1, 1);
-        EthiopicDate max = EthiopicDate.of(999_999, 13, 6);
-        ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
-        assertEquals(epochDayRange, EthiopicChronology.INSTANCE.range(EPOCH_DAY));
-        assertEquals(epochDayRange, min.range(EPOCH_DAY));
-        assertEquals(epochDayRange, max.range(EPOCH_DAY));
-        RangeLimitAssertions.assertNarrowRangeLimits(EthiopicChronology.INSTANCE, min, max);
-        assertThrows(DateTimeException.class, () -> min.with(PROLEPTIC_MONTH, -999_998 * 13L - 1));
-        assertThrows(DateTimeException.class, () -> max.with(PROLEPTIC_MONTH, 999_999 * 13L + 13));
+        assertEquals(EthiopicDate.MIN, EthiopicDate.of(-999_998, 1, 1));
+        assertEquals(EthiopicDate.MAX, EthiopicDate.of(999_999, 13, 6));
+        RangeLimitAssertions.assertNarrowRangeLimits(EthiopicChronology.INSTANCE, EthiopicDate.MIN, EthiopicDate.MAX);
+        assertThrows(DateTimeException.class, () -> EthiopicDate.MIN.with(PROLEPTIC_MONTH, -999_998 * 13L - 1));
+        assertThrows(DateTimeException.class, () -> EthiopicDate.MAX.with(PROLEPTIC_MONTH, 999_999 * 13L + 13));
     }
 
 }

@@ -83,8 +83,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <h3>Valid range</h3>
- * The supported range is {@code -1,000,000-01-01 (Symmetry010)} to {@code +1,000,000-12-30 (Symmetry010)}.
- * This corresponds to the ISO dates {@code -1000000-06-26 (ISO)} to {@code +1000000-07-02 (ISO)}.
+ * The supported range is {@code -999,998-01-01 (Symmetry010)} to {@code +999,999-12-30 (Symmetry010)}.
+ * This corresponds to the ISO dates {@code -999998-07-01 (ISO)} to {@code +999999-07-04 (ISO)}.
  * Attempting to create or calculate a date outside this range throws {@code DateTimeException}.
  *
  * <h3>Implementation Requirements</h3>
@@ -164,23 +164,23 @@ public final class Symmetry010Chronology
     /**
      * Highest year in the range.
      */
-    private static final long MAX_YEAR = 1_000_000L;
+    private static final long MAX_YEAR = 999_999L;
     /**
      * Epoch day range.
      */
-    private static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-365_961_851L, 364_523_155L);
+    private static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-365_961_116L, 364_522_791L);
     /**
      * Range of year.
      */
-    static final ValueRange YEAR_RANGE = ValueRange.of(-MAX_YEAR, MAX_YEAR);
+    static final ValueRange YEAR_RANGE = ValueRange.of(-MAX_YEAR + 1, MAX_YEAR);
     /**
      * Range of year-of-era.
      */
-    private static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR, MAX_YEAR + 1);
+    private static final ValueRange YOE_RANGE = ValueRange.of(1, MAX_YEAR);
     /**
      * Range of proleptic month.
      */
-    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(-MAX_YEAR * MONTHS_IN_YEAR, MAX_YEAR * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
+    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of((-MAX_YEAR + 1) * MONTHS_IN_YEAR, MAX_YEAR * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
     /**
      * Range of month of year.
      */

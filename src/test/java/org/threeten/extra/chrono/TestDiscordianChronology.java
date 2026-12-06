@@ -400,10 +400,10 @@ public class TestDiscordianChronology {
         assertEquals(ValueRange.of(0, 1, 0, 5), DiscordianChronology.INSTANCE.range(DAY_OF_WEEK));
         assertEquals(ValueRange.of(0, 1, 0, 73), DiscordianChronology.INSTANCE.range(DAY_OF_MONTH));
         assertEquals(ValueRange.of(1, 365, 366), DiscordianChronology.INSTANCE.range(DAY_OF_YEAR));
-        assertEquals(ValueRange.of(-1_145_400, 999_999 * 365L + 242_499), DiscordianChronology.INSTANCE.range(EPOCH_DAY));
+        assertEquals(ValueRange.of(-1_145_035, 364_097_099), DiscordianChronology.INSTANCE.range(EPOCH_DAY));
         assertEquals(ValueRange.of(1, 1), DiscordianChronology.INSTANCE.range(ERA));
         assertEquals(ValueRange.of(0, 1, 5, 5), DiscordianChronology.INSTANCE.range(MONTH_OF_YEAR));
-        assertEquals(ValueRange.of(0, 999_999 * 5L + 5 - 1), DiscordianChronology.INSTANCE.range(PROLEPTIC_MONTH));
+        assertEquals(ValueRange.of(5, 999_999 * 5L + 5 - 1), DiscordianChronology.INSTANCE.range(PROLEPTIC_MONTH));
         assertEquals(ValueRange.of(1, 999_999), DiscordianChronology.INSTANCE.range(YEAR));
         assertEquals(ValueRange.of(1, 999_999), DiscordianChronology.INSTANCE.range(YEAR_OF_ERA));
     }
@@ -1003,9 +1003,9 @@ public class TestDiscordianChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        DiscordianDate min = DiscordianDate.ofYearDay(1, 1);
-        DiscordianDate max = DiscordianDate.ofYearDay(999_999, 365);
-        RangeLimitAssertions.assertNarrowRangeLimits(DiscordianChronology.INSTANCE, min, max);
+        assertEquals(DiscordianDate.MIN, DiscordianDate.of(1, 1, 1));
+        assertEquals(DiscordianDate.MAX, DiscordianDate.of(999_999, 5, 73));
+        RangeLimitAssertions.assertNarrowRangeLimits(DiscordianChronology.INSTANCE, DiscordianDate.MIN, DiscordianDate.MAX);
         assertThrows(DateTimeException.class, () -> DiscordianDate.ofYearDay(0, 1));
         assertThrows(DateTimeException.class, () -> DiscordianDate.ofYearDay(1_000_000, 1));
     }

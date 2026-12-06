@@ -56,6 +56,7 @@ import static java.time.temporal.ChronoUnit.WEEKS;
 import static java.time.temporal.ChronoUnit.YEARS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -112,13 +113,24 @@ public class TestAccountingChronology {
 
     @Test
     public void test_range_limits() {
-        AccountingDate min = INSTANCE.dateYearDay(-999_998, 1);
-        AccountingDate max = INSTANCE.dateEpochDay(INSTANCE.range(EPOCH_DAY).getMaximum());
-        ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
-        assertEquals(epochDayRange, INSTANCE.range(EPOCH_DAY));
-        assertEquals(epochDayRange, min.range(EPOCH_DAY));
-        assertEquals(epochDayRange, max.range(EPOCH_DAY));
-        RangeLimitAssertions.assertNarrowRangeLimits(INSTANCE, min, max);
+        AccountingChronology other = new AccountingChronologyBuilder()
+                .endsOn(DayOfWeek.MONDAY)
+                .inLastWeekOf(Month.DECEMBER)
+                .withDivision(AccountingYearDivision.QUARTERS_OF_PATTERN_4_4_5_WEEKS)
+                .leapWeekInMonth(12)
+                .toChronology();
+        for (AccountingChronology chrono : new AccountingChronology[] {INSTANCE, other}) {
+            AccountingDate min = chrono.minDate();
+            AccountingDate max = chrono.maxDate();
+            assertEquals(chrono.dateYearDay(-999_998, 1), min);
+            assertEquals(chrono.dateYearDay(999_999, chrono.isLeapYear(999_999) ? 371 : 364), max);
+            ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
+            assertEquals(epochDayRange, chrono.range(EPOCH_DAY));
+            assertEquals(epochDayRange, min.range(EPOCH_DAY));
+            assertEquals(epochDayRange, max.range(EPOCH_DAY));
+            RangeLimitAssertions.assertNarrowRangeLimits(chrono, min, max);
+        }
+        assertNotEquals(INSTANCE.minDate().toEpochDay(), other.minDate().toEpochDay());
     }
 
     @Test

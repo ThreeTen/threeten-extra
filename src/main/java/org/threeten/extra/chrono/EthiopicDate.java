@@ -73,6 +73,17 @@ public final class EthiopicDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code EthiopicDate}, '-999998-01-01 (Ethiopic)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final EthiopicDate MIN = new EthiopicDate(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code EthiopicDate}, '+999999-13-06 (Ethiopic)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final EthiopicDate MAX = new EthiopicDate(999_999, 13, 6);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -268768729L;

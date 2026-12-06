@@ -31,6 +31,7 @@
  */
 package org.threeten.extra.chrono;
 
+import static java.time.temporal.ChronoField.EPOCH_DAY;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.PROLEPTIC_MONTH;
 import static java.time.temporal.ChronoField.YEAR;
@@ -59,13 +60,14 @@ final class RangeLimitAssertions {
     }
 
     /**
-     * Checks that the min and max dates are valid and that nothing beyond them can be created.
+     * Checks that the min and max dates are valid, that nothing beyond them can be created,
+     * and that they match the limits of the chronology field ranges.
      *
      * @param chrono  the chronology
      * @param min  the earliest valid date
      * @param max  the latest valid date
      */
-    static void assertRangeLimits(Chronology chrono, ChronoLocalDate min, ChronoLocalDate max) {
+    private static void assertRangeLimits(Chronology chrono, ChronoLocalDate min, ChronoLocalDate max) {
         assertEquals(min, chrono.dateEpochDay(min.toEpochDay()));
         assertEquals(max, chrono.dateEpochDay(max.toEpochDay()));
         assertThrows(DateTimeException.class, () -> chrono.dateEpochDay(min.toEpochDay() - 1));
@@ -95,6 +97,14 @@ final class RangeLimitAssertions {
         assertFieldRange(chrono, min, max, YEAR);
         assertFieldRange(chrono, min, max, YEAR_OF_ERA);
         assertFieldRange(chrono, min, max, MONTH_OF_YEAR);
+        for (ChronoField field : new ChronoField[] {YEAR, EPOCH_DAY, PROLEPTIC_MONTH}) {
+            ValueRange range = chrono.range(field);
+            assertEquals(range.getMinimum(), min.getLong(field), "min " + field);
+            assertEquals(range.getMaximum(), max.getLong(field), "max " + field);
+        }
+        ValueRange yoe = chrono.range(YEAR_OF_ERA);
+        assertEquals(yoe.getSmallestMaximum(), max.getLong(YEAR_OF_ERA), "max YEAR_OF_ERA");
+        assertEquals(yoe.getMaximum(), Math.max(min.getLong(YEAR_OF_ERA), max.getLong(YEAR_OF_ERA)), "largest YEAR_OF_ERA");
     }
 
     private static void assertFieldRange(Chronology chrono, ChronoLocalDate min, ChronoLocalDate max, ChronoField field) {
