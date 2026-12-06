@@ -553,7 +553,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
                 dayOfWeek = 8;
             }
         }
-        InternationalFixedDate result = (InternationalFixedDate) base.plusDays(dayOfWeek - 1);
+        InternationalFixedDate result = (InternationalFixedDate) base.plusDays(Math.subtractExact(dayOfWeek, 1));
         fieldValues.remove(YEAR);
         if (monthForm) {
             fieldValues.remove(MONTH_OF_YEAR);
