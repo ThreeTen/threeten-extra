@@ -187,6 +187,27 @@ public class TestInternationalFixedChronology {
     }
 
     @Test
+    public void test_resolve_alignedWeek_monthAndYearFieldsMixed() {
+        for (ResolverStyle style : ResolverStyle.values()) {
+            for (ChronoField dowField : new ChronoField[] {ALIGNED_DAY_OF_WEEK_IN_YEAR, ALIGNED_DAY_OF_WEEK_IN_MONTH, DAY_OF_WEEK}) {
+                Map<TemporalField, Long> fields = fields(
+                        YEAR, 2014, MONTH_OF_YEAR, 5, ALIGNED_WEEK_OF_MONTH, 1, ALIGNED_WEEK_OF_YEAR, 17, dowField, 1);
+                assertEquals(ifc(2014, 5, 1), CHRONOLOGY.resolveDate(fields, style), style + " " + dowField);
+            }
+        }
+    }
+
+    @Test
+    public void test_resolve_alignedWeek_monthWeekWithYearDayOfWeek() {
+        for (ResolverStyle style : ResolverStyle.values()) {
+            Map<TemporalField, Long> fields = fields(
+                    YEAR, 2014, MONTH_OF_YEAR, 5, ALIGNED_WEEK_OF_MONTH, 1, ALIGNED_DAY_OF_WEEK_IN_YEAR, 1);
+            assertNull(CHRONOLOGY.resolveDate(fields, style), style.toString());
+            assertEquals(4, fields.size(), style.toString());
+        }
+    }
+
+    @Test
     public void test_resolve_alignedWeek_prolepticMonth() {
         long pMonth = 2014 * 13L + 13 - 1;
         for (ResolverStyle style : ResolverStyle.values()) {
