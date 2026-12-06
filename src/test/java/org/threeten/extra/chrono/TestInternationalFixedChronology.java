@@ -171,6 +171,14 @@ public class TestInternationalFixedChronology {
                         long dow = d.get(DAY_OF_WEEK);
                         assertEquals(d, resolve(style, year, d.get(MONTH_OF_YEAR), d.get(ALIGNED_WEEK_OF_MONTH), aligned, dow), d.toString());
                         assertEquals(d, resolve(style, year, null, d.get(ALIGNED_WEEK_OF_YEAR), aligned, dow), d.toString());
+                        // year form with a month present: the month must be left unresolved for cross-checking
+                        Map<TemporalField, Long> fields = new HashMap<>();
+                        fields.put(YEAR, (long) year);
+                        fields.put(MONTH_OF_YEAR, (long) d.get(MONTH_OF_YEAR));
+                        fields.put(ALIGNED_WEEK_OF_YEAR, (long) d.get(ALIGNED_WEEK_OF_YEAR));
+                        fields.put(aligned ? ALIGNED_DAY_OF_WEEK_IN_YEAR : DAY_OF_WEEK, dow);
+                        assertEquals(d, CHRONOLOGY.resolveDate(fields, style), d.toString());
+                        assertEquals((long) d.get(MONTH_OF_YEAR), fields.get(MONTH_OF_YEAR), d.toString());
                     }
                 }
             }

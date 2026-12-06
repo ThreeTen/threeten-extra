@@ -496,7 +496,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     // so that STRICT rejects day-of-week 0 in a short week, while SMART and LENIENT overflow to the next week, as with().
     private @Nullable InternationalFixedDate resolveWeekFields(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
         ChronoField yearField = fieldValues.containsKey(YEAR) ? YEAR : YEAR_OF_ERA;
-        boolean monthForm = fieldValues.containsKey(MONTH_OF_YEAR);
+        boolean monthForm = fieldValues.containsKey(ALIGNED_WEEK_OF_MONTH) && fieldValues.containsKey(MONTH_OF_YEAR);
         ChronoField weekField = monthForm ? ALIGNED_WEEK_OF_MONTH : ALIGNED_WEEK_OF_YEAR;
         ChronoField alignedDow = monthForm ? ALIGNED_DAY_OF_WEEK_IN_MONTH : ALIGNED_DAY_OF_WEEK_IN_YEAR;
         ChronoField dowField = fieldValues.containsKey(alignedDow) ? alignedDow : DAY_OF_WEEK;
@@ -534,7 +534,9 @@ public final class InternationalFixedChronology extends AbstractChronology imple
         }
         InternationalFixedDate result = (InternationalFixedDate) base.plusDays(dayOfWeek - 1);
         fieldValues.remove(yearField);
-        fieldValues.remove(MONTH_OF_YEAR);
+        if (monthForm) {
+            fieldValues.remove(MONTH_OF_YEAR);
+        }
         fieldValues.remove(weekField);
         fieldValues.remove(dowField);
         return result;
