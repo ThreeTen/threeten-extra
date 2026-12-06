@@ -98,9 +98,21 @@ public final class InternationalFixedDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code InternationalFixedDate}, '1-01-01 (Ifc)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final InternationalFixedDate MIN = new InternationalFixedDate(1, 1, 1);
+    /**
+     * The maximum supported {@code InternationalFixedDate}, '+999999-13-29 (Ifc)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final InternationalFixedDate MAX = new InternationalFixedDate(999_999, 13, 29);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -5501342824322148215L;
+
     /**
      * Leap Day as day-of-year
      */

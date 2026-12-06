@@ -131,11 +131,11 @@ public final class DiscordianChronology
     /**
      * Range of epoch day.
      */
-    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-1_145_400, 999_999 * 365L + 242_499);
+    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-1_145_035, 364_097_099);
     /**
      * Range of proleptic month.
      */
-    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(0, (long) 999_999 * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
+    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(MONTHS_IN_YEAR, (long) 999_999 * MONTHS_IN_YEAR + MONTHS_IN_YEAR - 1);
     /**
      * Range of day-of-week.
      */

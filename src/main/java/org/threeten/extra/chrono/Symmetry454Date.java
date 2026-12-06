@@ -97,9 +97,21 @@ public final class Symmetry454Date
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code Symmetry454Date}, '-999998-01-01 (Symmetry454)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final Symmetry454Date MIN = new Symmetry454Date(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code Symmetry454Date}, '+999999-12-28 (Symmetry454)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final Symmetry454Date MAX = new Symmetry454Date(999_999, 12, 28);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -3540913335234762448L;
+
     /**
      * The day-of-year of the first day of months 1 to 12.
      */

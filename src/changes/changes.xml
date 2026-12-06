@@ -109,6 +109,12 @@
         Fix date resolution when parsing.
         These alterations include breaking changes.
       </action>
+      <action dev="jodastephen" type="update" issue="478">
+        Consistent chronology ranges.
+        All chronologies have a range of valid years from -999,998 to +999,999,
+        or from 1 to +999,999 for chronologies that do not support negative years.
+        This is a breaking change for some chronologies.
+      </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.
       </action>

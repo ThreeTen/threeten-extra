@@ -82,9 +82,21 @@ public final class DiscordianDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code DiscordianDate}, '1-01-01 (Discordian)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final DiscordianDate MIN = new DiscordianDate(1, 1, 1);
+    /**
+     * The maximum supported {@code DiscordianDate}, '+999999-05-73 (Discordian)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final DiscordianDate MAX = new DiscordianDate(999_999, 5, 73);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -4340508226506164852L;
+
     /**
      * The difference between the Discordian and ISO epoch day count (Discordian 1167-01-01 to ISO 1970-01-01).
      */

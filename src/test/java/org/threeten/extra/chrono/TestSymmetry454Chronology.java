@@ -281,9 +281,9 @@ public class TestSymmetry454Chronology {
     //-----------------------------------------------------------------------
     public static Object[][] data_epochDayAnchors() {
         return new Object[][] {
-                {-999_999, -365_961_480L}, {-100, -756_052L}, {-8, -722_452L},
+                {-999_998, -365_961_116L}, {-100, -756_052L}, {-8, -722_452L},
                 {-6, -721_717L}, {-5, -721_353L}, {-4, -720_989L}, {-2, -720_261L},
-                {-1, -719_890L}, {0, -719_526L}, {1, -719_162L}, {1_000_000, 364_522_792L},
+                {-1, -719_890L}, {0, -719_526L}, {1, -719_162L}, {999_999, 364_522_428L},
         };
     }
 
@@ -509,8 +509,8 @@ public class TestSymmetry454Chronology {
     public void test_prolepticYear_bce() {
         assertEquals(5, CHRONOLOGY.prolepticYear(IsoEra.CE, 5));
         assertEquals(-4, CHRONOLOGY.prolepticYear(IsoEra.BCE, 5));
-        assertEquals(-1_000_000, CHRONOLOGY.prolepticYear(IsoEra.BCE, 1_000_001));
-        assertEquals(-1_000_001, CHRONOLOGY.prolepticYear(IsoEra.BCE, 1_000_002));
+        assertEquals(-999_998, CHRONOLOGY.prolepticYear(IsoEra.BCE, 999_999));
+        assertEquals(-999_999, CHRONOLOGY.prolepticYear(IsoEra.BCE, 1_000_000));
         assertThrows(DateTimeException.class, () -> CHRONOLOGY.prolepticYear(IsoEra.BCE, Integer.MIN_VALUE));
         assertEquals(Symmetry454Date.of(-4, 3, 2), CHRONOLOGY.date(IsoEra.BCE, 5, 3, 2));
     }
@@ -528,11 +528,11 @@ public class TestSymmetry454Chronology {
         assertEquals(ValueRange.of(1, 28, 35), CHRONOLOGY.range(DAY_OF_MONTH));
         assertEquals(ValueRange.of(1, 364, 371), CHRONOLOGY.range(DAY_OF_YEAR));
         assertEquals(ValueRange.of(0, 1), CHRONOLOGY.range(ERA));
-        assertEquals(ValueRange.of(-365_961_851L, 364_523_155L), CHRONOLOGY.range(EPOCH_DAY));
+        assertEquals(ValueRange.of(-365_961_116L, 364_522_791L), CHRONOLOGY.range(EPOCH_DAY));
         assertEquals(ValueRange.of(1, 12), CHRONOLOGY.range(MONTH_OF_YEAR));
-        assertEquals(ValueRange.of(-12_000_000L, 12_000_011L), CHRONOLOGY.range(PROLEPTIC_MONTH));
-        assertEquals(ValueRange.of(-1_000_000L, 1_000_000), CHRONOLOGY.range(YEAR));
-        assertEquals(ValueRange.of(1, 1_000_000, 1_000_001), CHRONOLOGY.range(YEAR_OF_ERA));
+        assertEquals(ValueRange.of(-11_999_976L, 11_999_999L), CHRONOLOGY.range(PROLEPTIC_MONTH));
+        assertEquals(ValueRange.of(-999_998L, 999_999), CHRONOLOGY.range(YEAR));
+        assertEquals(ValueRange.of(1, 999_999), CHRONOLOGY.range(YEAR_OF_ERA));
     }
 
     //-----------------------------------------------------------------------
@@ -678,20 +678,20 @@ public class TestSymmetry454Chronology {
         assertEquals(Symmetry454Date.of(-2013, 5, 26), Symmetry454Date.of(2014, 5, 26).with(ERA, 0));
         assertEquals(Symmetry454Date.of(2014, 6, 8), bce.with(ERA, 1).with(YEAR_OF_ERA, 2014));
         assertEquals(Symmetry454Date.of(-2013, 5, 26), Symmetry454Date.of(-5, 5, 26).with(YEAR_OF_ERA, 2014));
-        assertEquals(Symmetry454Date.of(-1_000_000, 5, 26), Symmetry454Date.of(2014, 5, 26).with(ERA, 0).with(YEAR_OF_ERA, 1_000_001));
-        assertEquals(Symmetry454Date.of(1_000_000, 5, 26), Symmetry454Date.of(2014, 5, 26).with(YEAR_OF_ERA, 1_000_000));
+        assertEquals(Symmetry454Date.of(-999_998, 5, 26), Symmetry454Date.of(2014, 5, 26).with(ERA, 0).with(YEAR_OF_ERA, 999_999));
+        assertEquals(Symmetry454Date.of(999_999, 5, 26), Symmetry454Date.of(2014, 5, 26).with(YEAR_OF_ERA, 999_999));
         assertEquals(Symmetry454Date.of(2014, 12, 28), Symmetry454Date.of(2015, 12, 35).with(YEAR_OF_ERA, 2014));
         assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2014, 5, 26).with(ERA, 2));
         assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2014, 5, 26).with(ERA, -1));
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2014, 5, 26).with(YEAR_OF_ERA, 1_000_002));
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(-5, 5, 26).with(YEAR_OF_ERA, 1_000_002));
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2014, 5, 26).with(YEAR_OF_ERA, 1_000_000));
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(-5, 5, 26).with(YEAR_OF_ERA, 1_000_000));
     }
 
     @Test
     public void test_fields_epochDay() {
         for (Symmetry454Date date : new Symmetry454Date[] {
                 Symmetry454Date.of(2014, 5, 26), Symmetry454Date.of(2015, 12, 35), Symmetry454Date.of(-5, 1, 1),
-                Symmetry454Date.of(-1_000_000, 1, 1), Symmetry454Date.of(1_000_000, 12, 28)}) {
+                Symmetry454Date.of(-999_998, 1, 1), Symmetry454Date.of(999_999, 12, 28)}) {
             assertEquals(date.toEpochDay(), date.getLong(EPOCH_DAY));
             assertEquals(date, Symmetry454Date.of(2000, 6, 8).with(EPOCH_DAY, date.toEpochDay()));
         }
@@ -701,11 +701,11 @@ public class TestSymmetry454Chronology {
     public void test_fields_prolepticMonth() {
         assertEquals(-12, Symmetry454Date.of(-1, 1, 1).getLong(PROLEPTIC_MONTH));
         assertEquals(-1, Symmetry454Date.of(-1, 12, 28).getLong(PROLEPTIC_MONTH));
-        assertEquals(Symmetry454Date.of(-1_000_000, 1, 8), Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, -12_000_000));
-        assertEquals(Symmetry454Date.of(1_000_000, 12, 8), Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, 12_000_011));
+        assertEquals(Symmetry454Date.of(-999_998, 1, 8), Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, -11_999_976));
+        assertEquals(Symmetry454Date.of(999_999, 12, 8), Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, 11_999_999));
         assertEquals(Symmetry454Date.of(2015, 2, 35), Symmetry454Date.of(2015, 12, 35).with(PROLEPTIC_MONTH, 2015 * 12 + 1));
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, -12_000_001));
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, 12_000_012));
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, -11_999_977));
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(2000, 6, 8).with(PROLEPTIC_MONTH, 12_000_000));
     }
 
     @Test
@@ -847,10 +847,10 @@ public class TestSymmetry454Chronology {
                 {2013, 1, 1, MONTH_OF_YEAR, -2},
                 {2013, 1, 1, MONTH_OF_YEAR, 14},
 
-                {2013, 1, 1, EPOCH_DAY, -365_961_852},
+                {2013, 1, 1, EPOCH_DAY, -365_961_117},
                 {2013, 1, 1, EPOCH_DAY, 364_523_156},
-                {2013, 1, 1, YEAR, -1_000_001},
-                {2013, 1, 1, YEAR, 1_000_001},
+                {2013, 1, 1, YEAR, -999_999},
+                {2013, 1, 1, YEAR, 1_000_000},
         };
     }
 
@@ -1300,18 +1300,17 @@ public class TestSymmetry454Chronology {
 
     @Test
     public void test_range_limits() {
-        int maxYear = (int) Symmetry454Chronology.YEAR_RANGE.getMaximum();
-        Symmetry454Date min = Symmetry454Date.ofYearDay(-maxYear, 1);
-        Symmetry454Date max = Symmetry454Date.ofYearDay(maxYear, CHRONOLOGY.isLeapYear(maxYear) ? 371 : 364);
-        RangeLimitAssertions.assertNarrowRangeLimits(CHRONOLOGY, min, max);
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.ofYearDay(-maxYear - 1, 1));
-        assertThrows(DateTimeException.class, () -> Symmetry454Date.ofYearDay(maxYear + 1, 1));
+        assertEquals(Symmetry454Date.MIN, Symmetry454Date.of(-999_998, 1, 1));
+        assertEquals(Symmetry454Date.MAX, Symmetry454Date.of(999_999, 12, 28));
+        RangeLimitAssertions.assertNarrowRangeLimits(Symmetry454Chronology.INSTANCE, Symmetry454Date.MIN, Symmetry454Date.MAX);
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(-999_999, 1, 1));
+        assertThrows(DateTimeException.class, () -> Symmetry454Date.of(1_000_000, 1, 1));
     }
 
     @Test
     public void test_range_beyondLimits() {
-        Symmetry454Date max = Symmetry454Date.of(1_000_000, 12, 28);
-        Symmetry454Date min = Symmetry454Date.of(-1_000_000, 1, 1);
+        Symmetry454Date max = Symmetry454Date.of(999_999, 12, 28);
+        Symmetry454Date min = Symmetry454Date.of(-999_998, 1, 1);
         assertThrows(DateTimeException.class, () -> max.plus(1, DAYS));
         assertThrows(DateTimeException.class, () -> max.plus(1, MONTHS));
         assertThrows(DateTimeException.class, () -> max.plus(1, YEARS));

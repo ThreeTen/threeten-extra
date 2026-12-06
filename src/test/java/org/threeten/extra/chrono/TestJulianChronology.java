@@ -940,13 +940,9 @@ public class TestJulianChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        JulianDate min = JulianDate.of(-999_998, 1, 1);
-        JulianDate max = JulianDate.of(999_999, 12, 31);
-        ValueRange epochDayRange = ValueRange.of(min.toEpochDay(), max.toEpochDay());
-        assertEquals(epochDayRange, JulianChronology.INSTANCE.range(EPOCH_DAY));
-        assertEquals(epochDayRange, min.range(EPOCH_DAY));
-        assertEquals(epochDayRange, max.range(EPOCH_DAY));
-        RangeLimitAssertions.assertNarrowRangeLimits(JulianChronology.INSTANCE, min, max);
+        assertEquals(JulianDate.MIN, JulianDate.of(-999_998, 1, 1));
+        assertEquals(JulianDate.MAX, JulianDate.of(999_999, 12, 31));
+        RangeLimitAssertions.assertNarrowRangeLimits(JulianChronology.INSTANCE, JulianDate.MIN, JulianDate.MAX);
         assertThrows(DateTimeException.class, () -> JulianDate.of(-999_999, 1, 1));
         assertThrows(DateTimeException.class, () -> JulianDate.of(1_000_000, 1, 1));
     }

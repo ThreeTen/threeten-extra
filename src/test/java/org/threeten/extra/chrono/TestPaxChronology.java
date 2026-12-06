@@ -962,13 +962,12 @@ public class TestPaxChronology {
     //-----------------------------------------------------------------------
     @Test
     public void test_range_limits() {
-        PaxDate min = PaxDate.from(LocalDate.MIN);
-        PaxDate max = PaxDate.from(LocalDate.MAX);
-        RangeLimitAssertions.assertRangeLimits(PaxChronology.INSTANCE, min, max);
-        assertThrows(DateTimeException.class, () -> PaxDate.of(-1_000_000_000, 1, 1));
-        assertThrows(DateTimeException.class, () -> PaxDate.of(1_000_000_000, 1, 1));
-        assertThrows(DateTimeException.class, () -> PaxDate.of(-999_999_999, 1, 1));
-        assertThrows(DateTimeException.class, () -> PaxDate.of(999_999_999, 14, 28));
+        assertEquals(PaxDate.of(-999_998, 1, 1), PaxDate.MIN);
+        assertEquals(PaxDate.of(999_999, 14, 28), PaxDate.MAX);
+        RangeLimitAssertions.assertNarrowRangeLimits(PaxChronology.INSTANCE, PaxDate.MIN, PaxDate.MAX);
+        assertThrows(DateTimeException.class, () -> PaxDate.of(-999_999, 1, 1));
+        assertThrows(DateTimeException.class, () -> PaxDate.of(1_000_000, 1, 1));
+        assertThrows(DateTimeException.class, () -> PaxDate.of(999_999, 14, 29));
     }
 
 }

@@ -104,9 +104,21 @@ public final class Symmetry010Date
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code Symmetry010Date}, '-999998-01-01 (Symmetry010)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final Symmetry010Date MIN = new Symmetry010Date(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code Symmetry010Date}, '+999999-12-30 (Symmetry010)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final Symmetry010Date MAX = new Symmetry010Date(999_999, 12, 30);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -8275627894629629L;
+
     /**
      * The day-of-year of the first day of months 1 to 12.
      */

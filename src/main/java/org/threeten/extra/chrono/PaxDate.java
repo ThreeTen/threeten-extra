@@ -79,9 +79,21 @@ public final class PaxDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code PaxDate}, '-999998-01-01 (Pax)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final PaxDate MIN = new PaxDate(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code PaxDate}, '+999999-14-28 (Pax)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final PaxDate MAX = new PaxDate(999_999, 14, 28);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -2229133057743750072L;
+
     /**
      * The difference between the ISO and Pax epoch day count (Pax 0001-01-01 to ISO 1970-01-01).
      */
@@ -179,7 +191,7 @@ public final class PaxDate
      *  or if the day-of-month is invalid for the month-year
      */
     public static PaxDate of(int prolepticYear, int month, int dayOfMonth) {
-        YEAR.checkValidValue(prolepticYear);
+        PaxChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
         PaxChronology.MONTH_OF_YEAR_RANGE.checkValidValue(month, MONTH_OF_YEAR);
         PaxChronology.DAY_OF_MONTH_RANGE.checkValidValue(dayOfMonth, DAY_OF_MONTH);
         if (month == MONTHS_IN_YEAR + 1 && !PaxChronology.INSTANCE.isLeapYear(prolepticYear)) {
@@ -191,7 +203,6 @@ public final class PaxDate
         }
 
         PaxDate date = new PaxDate(prolepticYear, month, dayOfMonth);
-        checkEpochDay(date.toEpochDay());
         return date;
     }
 
@@ -234,7 +245,7 @@ public final class PaxDate
      *  or if the day-of-year is invalid for the year
      */
     static PaxDate ofYearDay(int prolepticYear, int dayOfYear) {
-        YEAR.checkValidValue(prolepticYear);
+        PaxChronology.YEAR_RANGE.checkValidValue(prolepticYear, YEAR);
         PaxChronology.DAY_OF_YEAR_RANGE.checkValidValue(dayOfYear, DAY_OF_YEAR);
         boolean leap = PaxChronology.INSTANCE.isLeapYear(prolepticYear);
         if (dayOfYear > DAYS_IN_YEAR && !leap) {
@@ -268,7 +279,7 @@ public final class PaxDate
      * @throws DateTimeException if the epoch-day is out of range
      */
     static PaxDate ofEpochDay(long epochDay) {
-        checkEpochDay(epochDay);
+        PaxChronology.EPOCH_DAY_RANGE.checkValidValue(epochDay, EPOCH_DAY);
         // use of Pax 0001 makes non-leap century at end of (long) cycle.
         long paxEpochDay = epochDay + PAX_0001_TO_ISO_1970;
         int longCycle = (int) Math.floorDiv(paxEpochDay, DAYS_PER_LONG_CYCLE);
@@ -541,7 +552,7 @@ public final class PaxDate
         if (yearsToAdd == 0) {
             return this;
         }
-        int newYear = YEAR.checkValidIntValue(Math.addExact(getProlepticYear(), yearsToAdd));
+        int newYear = PaxChronology.YEAR_RANGE.checkValidIntValue(Math.addExact(getProlepticYear(), yearsToAdd), YEAR);
         // Retain actual month (not index) in the case where a leap month is to be inserted.
         if (month == MONTHS_IN_YEAR && !isLeapYear() && PaxChronology.INSTANCE.isLeapYear(newYear)) {
             return of(newYear, MONTHS_IN_YEAR + 1, getDayOfMonth());
@@ -590,7 +601,7 @@ public final class PaxDate
         while ((year + 1) * MONTHS_IN_YEAR + getLeapYearsBefore(year + 1) <= calcMonths) {
             year++;
         }
-        int newYear = YEAR.checkValidIntValue(year);
+        int newYear = PaxChronology.YEAR_RANGE.checkValidIntValue(year, YEAR);
         int newMonth = Math.toIntExact(calcMonths - ((long) newYear * MONTHS_IN_YEAR + getLeapYearsBefore(newYear)) + 1);
         return resolvePreviousValid(newYear, newMonth, getDayOfMonth());
     }

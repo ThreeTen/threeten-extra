@@ -73,6 +73,17 @@ public final class CopticDate
         implements ChronoLocalDate, Serializable {
 
     /**
+     * The minimum supported {@code CopticDate}, '-999998-01-01 (Coptic)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final CopticDate MIN = new CopticDate(-999_998, 1, 1);
+    /**
+     * The maximum supported {@code CopticDate}, '+999999-13-06 (Coptic)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final CopticDate MAX = new CopticDate(999_999, 13, 6);
+
+    /**
      * Serialization version.
      */
     private static final long serialVersionUID = -7920528871688876868L;

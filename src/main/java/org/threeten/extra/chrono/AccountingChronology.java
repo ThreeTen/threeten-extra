@@ -487,6 +487,31 @@ public final class AccountingChronology extends AbstractChronology implements Se
 
     //-----------------------------------------------------------------------
     /**
+     * Obtains the minimum supported date in this chronology.
+     * <p>
+     * This is the first day of the minimum supported year.
+     * It varies between chronologies, as it depends on the year-end rules.
+     *
+     * @return the minimum supported date, not null
+     */
+    public AccountingDate minDate() {
+        return dateEpochDay(range(ChronoField.EPOCH_DAY).getMinimum());
+    }
+
+    /**
+     * Obtains the maximum supported date in this chronology.
+     * <p>
+     * This is the last day of the maximum supported year.
+     * It varies between chronologies, as it depends on the year-end rules.
+     *
+     * @return the maximum supported date, not null
+     */
+    public AccountingDate maxDate() {
+        return dateEpochDay(range(ChronoField.EPOCH_DAY).getMaximum());
+    }
+
+    //-----------------------------------------------------------------------
+    /**
      * Checks if the specified year is a leap year.
      * <p>
      * An Accounting proleptic-year is leap if the time between the end of the previous year

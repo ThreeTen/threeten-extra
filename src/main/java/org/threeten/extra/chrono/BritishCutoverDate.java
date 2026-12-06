@@ -71,10 +71,23 @@ import org.jspecify.annotations.Nullable;
 public final class BritishCutoverDate
         extends AbstractDate
         implements ChronoLocalDate, Serializable {
+
+    /**
+     * The minimum supported {@code BritishCutoverDate}, '-999998-01-01 (BritishCutover)'.
+     * This could be used by an application as a "far past" date.
+     */
+    public static final BritishCutoverDate MIN = new BritishCutoverDate(JulianDate.of(-999_998, 1, 1));
+    /**
+     * The maximum supported {@code BritishCutoverDate}, '+999999-12-31 (BritishCutover)'.
+     * This could be used by an application as a "far future" date.
+     */
+    public static final BritishCutoverDate MAX = new BritishCutoverDate(LocalDate.of(999_999, 12, 31));
+
     /**
      * Serialization version.
      */
     private static final long serialVersionUID = -9626278512674L;
+
     /**
      * The underlying date.
      */
