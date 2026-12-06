@@ -40,7 +40,6 @@ import static java.time.temporal.ChronoField.DAY_OF_WEEK;
 import static java.time.temporal.ChronoField.DAY_OF_YEAR;
 import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
 import static java.time.temporal.ChronoField.YEAR;
-import static java.time.temporal.ChronoField.YEAR_OF_ERA;
 import static java.time.temporal.ChronoUnit.MONTHS;
 
 import java.io.Serializable;
@@ -59,6 +58,7 @@ import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalField;
 import java.time.temporal.ValueRange;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -151,6 +151,13 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     /**
      * Range of year.
      */
+    private static final ChronoField[] WEEK_FIELDS = {
+            ALIGNED_WEEK_OF_MONTH,
+            ALIGNED_WEEK_OF_YEAR,
+            ALIGNED_DAY_OF_WEEK_IN_MONTH,
+            ALIGNED_DAY_OF_WEEK_IN_YEAR,
+            DAY_OF_WEEK
+    };
     static final ValueRange YEAR_RANGE = ValueRange.of(1, 999_999L);
     /**
      * Epoch day range.
@@ -483,11 +490,22 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     //-----------------------------------------------------------------------
     @Override
     public @Nullable InternationalFixedDate resolveDate(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
-        InternationalFixedDate aligned = resolveWeekFields(fieldValues, resolverStyle);
-        if (aligned != null) {
-            return aligned;
+        // The inherited resolver handles epoch-day, proleptic-month, year-of-era, era and other common fields.
+        // The week fields are withheld from it, as the inherited aligned-week handling is wrong for this calendar,
+        // and are resolved here if the inherited resolver could not produce a date.
+        Map<TemporalField, Long> weekValues = new HashMap<>();
+        for (ChronoField field : WEEK_FIELDS) {
+            Long value = fieldValues.remove(field);
+            if (value != null) {
+                weekValues.put(field, value);
+            }
         }
-        return (InternationalFixedDate) super.resolveDate(fieldValues, resolverStyle);
+        InternationalFixedDate date = (InternationalFixedDate) super.resolveDate(fieldValues, resolverStyle);
+        fieldValues.putAll(weekValues);
+        if (date != null) {
+            return date;
+        }
+        return resolveWeekFields(fieldValues, resolverStyle);
     }
 
     // The inherited resolution treats aligned weeks and days as plain day offsets, which cannot reach Leap Day or
@@ -495,12 +513,12 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     // Instead, the weeks are added to the first day of the month/year and then the day-of-week is set,
     // so that STRICT rejects day-of-week 0 in a short week, while SMART and LENIENT overflow to the next week, as with().
     private @Nullable InternationalFixedDate resolveWeekFields(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
-        ChronoField yearField = fieldValues.containsKey(YEAR) ? YEAR : YEAR_OF_ERA;
+        // YEAR_OF_ERA and ERA are handled by the inherited resolver, so YEAR can be used directly here
         boolean monthForm = fieldValues.containsKey(ALIGNED_WEEK_OF_MONTH) && fieldValues.containsKey(MONTH_OF_YEAR);
         ChronoField weekField = monthForm ? ALIGNED_WEEK_OF_MONTH : ALIGNED_WEEK_OF_YEAR;
         ChronoField alignedDow = monthForm ? ALIGNED_DAY_OF_WEEK_IN_MONTH : ALIGNED_DAY_OF_WEEK_IN_YEAR;
         ChronoField dowField = fieldValues.containsKey(alignedDow) ? alignedDow : DAY_OF_WEEK;
-        Long year = fieldValues.get(yearField);
+        Long year = fieldValues.get(YEAR);
         Long week = fieldValues.get(weekField);
         Long dow = fieldValues.get(dowField);
         if (year == null || week == null || dow == null || fieldValues.containsKey(monthForm ? DAY_OF_MONTH : DAY_OF_YEAR)) {
@@ -533,7 +551,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
             }
         }
         InternationalFixedDate result = (InternationalFixedDate) base.plusDays(dayOfWeek - 1);
-        fieldValues.remove(yearField);
+        fieldValues.remove(YEAR);
         if (monthForm) {
             fieldValues.remove(MONTH_OF_YEAR);
         }

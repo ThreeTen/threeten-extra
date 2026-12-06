@@ -72,6 +72,7 @@ import java.time.chrono.Chronology;
 import java.time.chrono.Era;
 import java.time.chrono.IsoEra;
 import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAdjusters;
 import java.time.temporal.TemporalField;
 import java.time.temporal.TemporalUnit;
@@ -172,17 +173,72 @@ public class TestInternationalFixedChronology {
                         assertEquals(d, resolve(style, year, d.get(MONTH_OF_YEAR), d.get(ALIGNED_WEEK_OF_MONTH), aligned, dow), d.toString());
                         assertEquals(d, resolve(style, year, null, d.get(ALIGNED_WEEK_OF_YEAR), aligned, dow), d.toString());
                         // year form with a month present: the month must be left unresolved for cross-checking
-                        Map<TemporalField, Long> fields = new HashMap<>();
-                        fields.put(YEAR, (long) year);
-                        fields.put(MONTH_OF_YEAR, (long) d.get(MONTH_OF_YEAR));
-                        fields.put(ALIGNED_WEEK_OF_YEAR, (long) d.get(ALIGNED_WEEK_OF_YEAR));
-                        fields.put(aligned ? ALIGNED_DAY_OF_WEEK_IN_YEAR : DAY_OF_WEEK, dow);
+                        Map<TemporalField, Long> fields = fields(
+                                YEAR, year,
+                                MONTH_OF_YEAR, d.get(MONTH_OF_YEAR),
+                                ALIGNED_WEEK_OF_YEAR, d.get(ALIGNED_WEEK_OF_YEAR),
+                                aligned ? ALIGNED_DAY_OF_WEEK_IN_YEAR : DAY_OF_WEEK, dow);
                         assertEquals(d, CHRONOLOGY.resolveDate(fields, style), d.toString());
                         assertEquals((long) d.get(MONTH_OF_YEAR), fields.get(MONTH_OF_YEAR), d.toString());
                     }
                 }
             }
         }
+    }
+
+    @Test
+    public void test_resolve_alignedWeek_prolepticMonth() {
+        long pMonth = 2014 * 13L + 13 - 1;
+        for (ResolverStyle style : ResolverStyle.values()) {
+            for (ChronoField dowField : new ChronoField[] {ALIGNED_DAY_OF_WEEK_IN_MONTH, DAY_OF_WEEK}) {
+                Map<TemporalField, Long> fields = fields(PROLEPTIC_MONTH, pMonth, ALIGNED_WEEK_OF_MONTH, 4, dowField, 0);
+                assertEquals(ifc(2014, 13, 29), CHRONOLOGY.resolveDate(fields, style), style.toString());
+            }
+        }
+        Map<TemporalField, Long> fields = fields(PROLEPTIC_MONTH, pMonth, YEAR, 2013, ALIGNED_WEEK_OF_MONTH, 4, DAY_OF_WEEK, 1);
+        assertThrows(DateTimeException.class, () -> CHRONOLOGY.resolveDate(fields, ResolverStyle.SMART));
+    }
+
+    @Test
+    public void test_resolve_alignedWeek_yearOfEra() {
+        for (ResolverStyle style : ResolverStyle.values()) {
+            Map<TemporalField, Long> fieldsNoEra = fields(
+                    YEAR_OF_ERA, 2014, MONTH_OF_YEAR, 5, ALIGNED_WEEK_OF_MONTH, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 1);
+            if (style == ResolverStyle.STRICT) {
+                assertNull(CHRONOLOGY.resolveDate(fieldsNoEra, style));
+                assertEquals(2014L, fieldsNoEra.get(YEAR_OF_ERA));
+            } else {
+                assertEquals(ifc(2014, 5, 1), CHRONOLOGY.resolveDate(fieldsNoEra, style), style.toString());
+            }
+            Map<TemporalField, Long> fieldsEra1 = fields(
+                    YEAR_OF_ERA, 2014, ERA, 1, MONTH_OF_YEAR, 5, ALIGNED_WEEK_OF_MONTH, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 1);
+            assertEquals(ifc(2014, 5, 1), CHRONOLOGY.resolveDate(fieldsEra1, style), style.toString());
+            Map<TemporalField, Long> fieldsEra0 = fields(
+                    YEAR_OF_ERA, 2014, ERA, 0, MONTH_OF_YEAR, 5, ALIGNED_WEEK_OF_MONTH, 1, ALIGNED_DAY_OF_WEEK_IN_MONTH, 1);
+            assertThrows(DateTimeException.class, () -> CHRONOLOGY.resolveDate(fieldsEra0, style), style.toString());
+        }
+    }
+
+    @Test
+    public void test_resolve_alignedWeek_epochDayPrecedence() {
+        for (ResolverStyle style : ResolverStyle.values()) {
+            Map<TemporalField, Long> fields = fields(
+                    YEAR, 2014,
+                    MONTH_OF_YEAR, 5,
+                    ALIGNED_WEEK_OF_MONTH, 1,
+                    ALIGNED_DAY_OF_WEEK_IN_MONTH, 1,
+                    EPOCH_DAY, ifc(2014, 6, 1).toEpochDay());
+            assertEquals(ifc(2014, 6, 1), CHRONOLOGY.resolveDate(fields, style), style.toString());
+        }
+    }
+
+    // builds a mutable map from alternating field and value arguments
+    private static Map<TemporalField, Long> fields(Object... fieldsAndValues) {
+        Map<TemporalField, Long> fields = new HashMap<>();
+        for (int i = 0; i < fieldsAndValues.length; i += 2) {
+            fields.put((TemporalField) fieldsAndValues[i], ((Number) fieldsAndValues[i + 1]).longValue());
+        }
+        return fields;
     }
 
     // checks the month form and the year form, with both the aligned and the plain day-of-week field
