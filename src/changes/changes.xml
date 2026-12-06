@@ -95,7 +95,19 @@
         Return correct range for epoch-day.
         Validate `prolepticYear` correctly.
         Return correct error message on construction.
-        These alterations could be considered breaking changes.
+        These alterations include breaking changes.
+      </action>
+      <action dev="jodastephen" type="fix" issue="477">
+        Fix International Fixed chronology.
+        Reduce the range of valid years to 1 to +999,999.
+        Adjust definition so that Year-Day and Leap-Day are within the last week of the month, rather than being outside all weeks.
+        Fix week addition at month boundaries.
+        Allow `with(DAY_OF_WEEK, 0)` to work for all weeks/months, overflowing into the next week/month.
+        Fix `until()` period calculation across Year-Day and Leap-Day.
+        Fix `with()` of aligned-week fields, DAY_OF_MONTH and DAY_OF_YEAR.
+        Fix overflow of `plus()` months beyond the int range.
+        Fix date resolution when parsing.
+        These alterations include breaking changes.
       </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.

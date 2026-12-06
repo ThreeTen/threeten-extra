@@ -32,19 +32,19 @@
 package org.threeten.extra.chrono;
 
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_0000_TO_1970;
-import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_LONG_MONTH;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_MONTH;
+import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_MONTH_LONG;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_WEEK;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_IN_YEAR;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAYS_PER_CYCLE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.DAY_OF_MONTH_RANGE;
-import static org.threeten.extra.chrono.InternationalFixedChronology.EMPTY_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.EPOCH_DAY_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.INSTANCE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.MONTHS_IN_YEAR;
 import static org.threeten.extra.chrono.InternationalFixedChronology.MONTH_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.WEEKS_IN_MONTH;
-import static org.threeten.extra.chrono.InternationalFixedChronology.WEEKS_IN_YEAR;
+import static org.threeten.extra.chrono.InternationalFixedChronology.WEEK_OF_MONTH_RANGE;
+import static org.threeten.extra.chrono.InternationalFixedChronology.WEEK_OF_YEAR_RANGE;
 import static org.threeten.extra.chrono.InternationalFixedChronology.YEAR_RANGE;
 
 import java.io.Serializable;
@@ -55,9 +55,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.chrono.ChronoLocalDate;
 import java.time.chrono.ChronoLocalDateTime;
-import java.time.chrono.ChronoPeriod;
 import java.time.temporal.ChronoField;
-import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAmount;
@@ -74,16 +72,16 @@ import java.time.temporal.ValueRange;
  * Moses B. Cotsworth, who presented it in 1902.
  * <p>
  * It provides for a year of 13 months of 28 days each.
- * Month 6 has 29 days in a leap year, but the additional day is not part of any week.
- * Month 12 always has 29 days, but the additional day is not part of any week.
- * It is therefore a perennial calendar, with every date fixed always on the same weekday.
- * Though it was never officially adopted in any country, it was the official calendar of the Eastman Kodak Company
- * from 1928 to 1989.
+ * Month 13 always has one extra day, and month 6 has one extra day in a leap year.
+ * In this implementation, the extra days are considered to extend the month to day 29,
+ * and to extend the last week of the month to 8 days, with the extra day marked as day-of-week 0.
+ * Dates are aligned such that {@code 0001/01/01 (International fixed)} is {@code 0001-01-01 (ISO)}.
  * <p>
  * This date operates using the {@linkplain InternationalFixedChronology International fixed calendar}.
  * This calendar system is a proposed reform calendar system, and is not in common use.
- * The International fixed differs from the Gregorian in terms of month count and length, and the leap year rule.
- * Dates are aligned such that {@code 0001/01/01 (International fixed)} is {@code 0001-01-01 (ISO)}.
+ * It is a perennial calendar, with every date always on the same weekday.
+ * Though it was never officially adopted in any country, it was the official calendar of the Eastman Kodak Company
+ * from 1928 to 1989.
  * <p>
  * More information is available in the
  * <a href='https://en.wikipedia.org/wiki/International_Fixed_Calendar'>International Fixed Calendar</a>
@@ -127,14 +125,6 @@ public final class InternationalFixedDate
      * Is the proleptic year a Leap year ?
      */
     private final transient boolean isLeapYear;
-    /**
-     * Is the day-of-year a Leap Day ?
-     */
-    private final transient boolean isLeapDay;
-    /**
-     * Is the day-of-year a Year Day ?
-     */
-    private final transient boolean isYearDay;
 
     //-----------------------------------------------------------------------
     /**
@@ -242,7 +232,7 @@ public final class InternationalFixedDate
      *  or if the day-of-year is invalid for the year
      */
     static InternationalFixedDate ofYearDay(int prolepticYear, int dayOfYear) {
-        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
+        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR);
         ChronoField.DAY_OF_YEAR.checkValidValue(dayOfYear);
 
         boolean isLeapYear = INSTANCE.isLeapYear(prolepticYear);
@@ -299,26 +289,6 @@ public final class InternationalFixedDate
         return ofYearDay((int) year, (int) doy);
     }
 
-    /**
-     * Consistency check for dates manipulations after calls to
-     *   {@link #plus(long, TemporalUnit)},
-     *   {@link #minus(long, TemporalUnit)},
-     *   {@link #until(Temporal, TemporalUnit)} or
-     *   {@link #with(TemporalField, long)}.
-     *
-     * @param prolepticYear  the International fixed proleptic-year
-     * @param month  the International fixed month, from 1 to 13
-     * @param day  the International fixed day-of-month, from 1 to 28 (29 for Leap Day or Year Day)
-     * @return the resolved date
-     */
-    private static InternationalFixedDate resolvePreviousValid(int prolepticYear, int month, int day) {
-        int monthR = Math.min(month, MONTHS_IN_YEAR);
-        int dayR = Math.min(day,
-            (monthR == 13 || (monthR == 6 && INSTANCE.isLeapYear(prolepticYear)) ? DAYS_IN_LONG_MONTH : DAYS_IN_MONTH));
-
-        return create(prolepticYear, monthR, dayR);
-    }
-
     //-----------------------------------------------------------------------
     /**
      * Factory method, validates the given triplet year, month and dayOfMonth.
@@ -330,14 +300,14 @@ public final class InternationalFixedDate
      * @throws DateTimeException if the date is invalid
      */
     static InternationalFixedDate create(int prolepticYear, int month, int dayOfMonth) {
-        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR_OF_ERA);
+        YEAR_RANGE.checkValidValue(prolepticYear, ChronoField.YEAR);
         MONTH_OF_YEAR_RANGE.checkValidValue(month, ChronoField.MONTH_OF_YEAR);
         DAY_OF_MONTH_RANGE.checkValidValue(dayOfMonth, ChronoField.DAY_OF_MONTH);
 
-        if (dayOfMonth == DAYS_IN_LONG_MONTH && month != 6 && month != MONTHS_IN_YEAR) {
+        if (dayOfMonth == DAYS_IN_MONTH_LONG && month != 6 && month != MONTHS_IN_YEAR) {
             throw new DateTimeException("Invalid date: " + prolepticYear + '/' + month + '/' + dayOfMonth);
         }
-        if (month == 6 && dayOfMonth == DAYS_IN_LONG_MONTH && !INSTANCE.isLeapYear(prolepticYear)) {
+        if (month == 6 && dayOfMonth == DAYS_IN_MONTH_LONG && !INSTANCE.isLeapYear(prolepticYear)) {
             throw new DateTimeException("Invalid Leap Day as '" + prolepticYear + "' is not a leap year");
         }
         return new InternationalFixedDate(prolepticYear, month, dayOfMonth);
@@ -356,8 +326,6 @@ public final class InternationalFixedDate
         this.month = month;
         this.day = dayOfMonth;
         this.isLeapYear = INSTANCE.isLeapYear(prolepticYear);
-        this.isLeapDay = this.month == 6 && this.day == 29;
-        this.isYearDay = this.month == 13 && this.day == 29;
         this.dayOfYear = ((month - 1) * DAYS_IN_MONTH + day) + (month > 6 && isLeapYear ? 1 : 0);
     }
 
@@ -409,18 +377,17 @@ public final class InternationalFixedDate
 
     @Override
     int getAlignedWeekOfMonth() {
-        if (isSpecialDay()) {
-            return 0;
-        }
-        return ((day - 1) / DAYS_IN_WEEK) + 1;
+        return weekOfMonth0() + 1;
     }
 
     @Override
     int getAlignedWeekOfYear() {
-        if (isSpecialDay()) {
-            return 0;
-        }
-        return (month - 1) * WEEKS_IN_MONTH + ((day - 1) / DAYS_IN_WEEK) + 1;
+        return (month - 1) * WEEKS_IN_MONTH + weekOfMonth0() + 1;
+    }
+
+    // zero-based week of month, Leap Day and Year Day belong to the last week
+    private int weekOfMonth0() {
+        return isSpecialDay() ? WEEKS_IN_MONTH - 1 : (day - 1) / DAYS_IN_WEEK;
     }
 
     /**
@@ -438,41 +405,50 @@ public final class InternationalFixedDate
         return ((day - 1) % DAYS_IN_WEEK) + 1;
     }
 
-    long getProlepticWeek() {
-        return getProlepticMonth() * WEEKS_IN_MONTH + ((getDayOfMonth() - 1) / DAYS_IN_WEEK) - 1;
+    // week count that is continuous across months, as every month has exactly 4 weeks
+    private long getProlepticWeek() {
+        return getProlepticMonth() * WEEKS_IN_MONTH + weekOfMonth0();
+    }
+
+    /**
+     * Creates the date in the given week of the month with the given day-of-week.
+     * Day-of-week 0 is Leap Day or Year Day, which only exists in the last week of a long month,
+     * otherwise this resolves to the last day of the week.
+     */
+    private static InternationalFixedDate ofWeekAndDayOfWeek(int prolepticYear, int month, int week0, int dayOfWeek) {
+        int dom;
+        if (dayOfWeek == 0) {
+            boolean longMonth = month == MONTHS_IN_YEAR || (month == 6 && INSTANCE.isLeapYear(prolepticYear));
+            dom = week0 == WEEKS_IN_MONTH - 1 && longMonth ? DAYS_IN_MONTH_LONG : (week0 + 1) * DAYS_IN_WEEK;
+        } else {
+            dom = week0 * DAYS_IN_WEEK + dayOfWeek;
+        }
+        return create(prolepticYear, month, dom);
     }
 
     private boolean isSpecialDay() {
-        return day == DAYS_IN_LONG_MONTH;
+        return day == DAYS_IN_MONTH_LONG;
     }
 
     //-----------------------------------------------------------------------
     @Override
-    ValueRange rangeChrono(ChronoField field) {
-        switch (field) {
-            // day 29 is treated as being outside the normal week, but is a normal day-of-month, month and day-of-year
-            case DAY_OF_WEEK:
-            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
-                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, DAYS_IN_WEEK);
-            case ALIGNED_WEEK_OF_MONTH:
-                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_MONTH);
-            case ALIGNED_WEEK_OF_YEAR:
-                return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_YEAR);
-            default:
-                return super.rangeChrono(field);
-        }
+    ValueRange rangeDayOfWeek() {
+        // range is (0,7) within the last week of the month when Year-Day and Leap-Day are possible
+        return ValueRange.of(isLeapWeek() ? 0 : 1, DAYS_IN_WEEK);
+    }
+
+    boolean isLeapWeek() {
+        return (month == 6 && day >= 22 && isLeapYear) || (month == 13 && day >= 22);
     }
 
     @Override
     ValueRange rangeAlignedWeekOfMonth() {
-        // never invoked
-        return isSpecialDay() ? EMPTY_RANGE : ValueRange.of(1, WEEKS_IN_MONTH);
+        return WEEK_OF_MONTH_RANGE;
     }
 
     @Override
-    InternationalFixedDate resolvePrevious(int newYear, int newMonth, int dayOfMonth) {
-        return resolvePreviousValid(newYear, newMonth, dayOfMonth);
+    ValueRange rangeAlignedWeekOfYear() {
+        return WEEK_OF_YEAR_RANGE;
     }
 
     //-----------------------------------------------------------------------
@@ -521,7 +497,7 @@ public final class InternationalFixedDate
     @Override
     int lengthOfMonth(int prolepticYear, int month) {
         boolean longMonth = month == 13 || (month == 6 && getChronology().isLeapYear(prolepticYear));
-        return (longMonth ? DAYS_IN_LONG_MONTH : DAYS_IN_MONTH);
+        return (longMonth ? DAYS_IN_MONTH_LONG : DAYS_IN_MONTH);
     }
 
     /**
@@ -546,49 +522,32 @@ public final class InternationalFixedDate
     @Override
     public InternationalFixedDate with(TemporalField field, long newValue) {
         if (field instanceof ChronoField) {
-            if (newValue == 0 && isSpecialDay()) {
-                return this;
-            }
-
             ChronoField f = (ChronoField) field;
             getChronology().range(f).checkValidValue(newValue, f);
             int nval = (int) newValue;
 
+            // day-of-month and day-of-year overflow leniently via the superclass
             switch (f) {
                 case ALIGNED_DAY_OF_WEEK_IN_MONTH:
                 case ALIGNED_DAY_OF_WEEK_IN_YEAR:
                 case DAY_OF_WEEK:
-                    if (newValue == 0 && !isSpecialDay()) {
-                        range(f).checkValidValue(newValue, field);
+                    // 0 is Leap Day or Year Day if in the last week of a long month, else it overflows to the next week
+                    if (nval == 0) {
+                        InternationalFixedDate lastOfWeek = ofWeekAndDayOfWeek(prolepticYear, month, weekOfMonth0(), 0);
+                        return lastOfWeek.isSpecialDay() ? lastOfWeek : (InternationalFixedDate) lastOfWeek.plusDays(1);
                     }
-                    int dom = isSpecialDay() ? 21 : ((getDayOfMonth() - 1) / DAYS_IN_WEEK) * DAYS_IN_WEEK;
-                    return resolvePreviousValid(prolepticYear, month, dom + nval);
+                    return ofWeekAndDayOfWeek(prolepticYear, month, weekOfMonth0(), nval);
                 case ALIGNED_WEEK_OF_MONTH:
-                    if (newValue == 0 && !isSpecialDay()) {
-                        range(f).checkValidValue(newValue, field);
-                    }
-                    int d = isSpecialDay() ? 1 : day % DAYS_IN_WEEK;
-                    return resolvePreviousValid(prolepticYear, month, (nval - 1) * DAYS_IN_WEEK + d);
+                    return ofWeekAndDayOfWeek(prolepticYear, month, nval - 1, getDayOfWeek());
                 case ALIGNED_WEEK_OF_YEAR:
-                    if (newValue == 0 && !isSpecialDay()) {
-                        range(f).checkValidValue(newValue, field);
-                    }
-                    int newMonth = 1 + ((nval - 1) / WEEKS_IN_MONTH);
-                    int newDay = ((nval - 1) % WEEKS_IN_MONTH) * DAYS_IN_WEEK + 1 + ((day - 1) % DAYS_IN_WEEK);
-                    return resolvePreviousValid(prolepticYear, newMonth, newDay);
-                case DAY_OF_MONTH:
-                    return create(prolepticYear, month, nval);
+                    return ofWeekAndDayOfWeek(
+                            prolepticYear, 1 + (nval - 1) / WEEKS_IN_MONTH, (nval - 1) % WEEKS_IN_MONTH, getDayOfWeek());
                 default:
                     break;
             }
         }
 
         return (InternationalFixedDate) super.with(field, newValue);
-    }
-
-    @Override
-    InternationalFixedDate withDayOfYear(int value) {
-        return ofYearDay(prolepticYear, value);
     }
 
     //-----------------------------------------------------------------------
@@ -608,16 +567,13 @@ public final class InternationalFixedDate
         if (weeks == 0) {
             return this;
         }
-        if (weeks % WEEKS_IN_MONTH == 0) {
-            return (InternationalFixedDate) plusMonths(weeks / WEEKS_IN_MONTH);
-        }
-        long calcEm = Math.addExact(getProlepticWeek(), weeks);
-        int newYear = Math.toIntExact(Math.floorDiv(calcEm, WEEKS_IN_YEAR));
-        int newWeek = Math.toIntExact(Math.floorMod(calcEm, WEEKS_IN_YEAR));
-        int newMonth = 1 + Math.floorDiv(newWeek, WEEKS_IN_MONTH);
-        int newDay = 1 + ((newWeek * DAYS_IN_WEEK + 8 +
-                (isLeapDay ? 0 : isYearDay ? -1 : (day - 1) % DAYS_IN_WEEK) - 1) % DAYS_IN_MONTH);
-        return create(newYear, newMonth, newDay);
+        // Leap Day and Year Day are day-of-week 0 of the last week of the month,
+        // in other weeks they resolve to the last day of the week
+        long newWeek = Math.addExact(getProlepticWeek(), weeks);
+        long newProlepticMonth = Math.floorDiv(newWeek, WEEKS_IN_MONTH);
+        int newYear = YEAR_RANGE.checkValidIntValue(Math.floorDiv(newProlepticMonth, MONTHS_IN_YEAR), ChronoField.YEAR);
+        int newMonth = 1 + (int) Math.floorMod(newProlepticMonth, MONTHS_IN_YEAR);
+        return ofWeekAndDayOfWeek(newYear, newMonth, (int) Math.floorMod(newWeek, WEEKS_IN_MONTH), getDayOfWeek());
     }
 
     @Override
@@ -637,64 +593,24 @@ public final class InternationalFixedDate
         return (ChronoLocalDateTime<InternationalFixedDate>) super.atTime(localTime);
     }
 
-    /**
-     * Get the number of years from this date to the given day.
-     *
-     * @param end The end date.
-     * @return The number of years from this date to the given day.
-     */
-    long yearsUntil(InternationalFixedDate end) {
-        long startYear = this.prolepticYear * 512L + this.getInternalDayOfYear();
-        long endYear = end.prolepticYear * 512L + end.getInternalDayOfYear();
-        return (endYear - startYear) / 512L;
-    }
-
-    /**
-     * For calculation purposes in a leap year, decrement the day of the year for months 7 and higher - including Year Day.
-     * Leave out Leap Day though!
-     *
-     * @return int day of the year for calculations
-     */
-    private int getInternalDayOfYear() {
-        return isLeapYear && (month > 6) ? dayOfYear - 1 : dayOfYear;
-    }
-
-    @Override
-    ChronoPeriod doUntil(AbstractDate endDateExclusive) {
-        InternationalFixedDate end = InternationalFixedDate.from(endDateExclusive);
-        int years = Math.toIntExact(yearsUntil(end));
-        // Get to the same "whole" year.
-        AbstractDate sameYearEnd = plusYears(years);
-        int months = (int) sameYearEnd.monthsUntil(end);
-        int days = (int) sameYearEnd.plusMonths(months).daysUntil(end);
-
-        // When both Leap Day and Year Day start / end the period, the intra-month difference can be +- 28 days,
-        // because internally day-of-month as 1 (Leap Day) or 29 (Year Day) for calculations.
-        // Thus, we have to compensate the difference accordingly.
-        if ((!isYearDay && !isLeapDay) && !(end.isYearDay && !end.isLeapDay)) {
-            if (days == DAYS_IN_MONTH) {
-                days = 0;
-                months += 1;
-            }
-
-            if (days == -DAYS_IN_MONTH) {
-                days = 0;
-                months -= 1;
-            }
-        }
-
-        return getChronology().period(years, months, days);
-    }
-
+    // weeksUntil operates the same way as monthsUntil wrt variable length weeks/months
+    // neither is maximal - the idea is whether the sub-field has exceeded the end of the larger field
+    // thus 2014/13/29 (day-of-week 0) until 2015/01/07 (day-of-week 7) is 0 weeks because the sub-field (day-of-week)
+    // has not yet exceeded 0, which it can only do on 2015/01/08 (day-of-week 1)
+    // this is the same "clamping" behavior as LocalDate wrt month ends, where 2014-01-31 (ISO) until 2014-02-28 (ISO)
+    // is 0 months, and 2014-01-31 until 2014-03-01 is 1 month
+    // the impact of this is that plusWeeks() and until(WEEKS) are not inverse operations
+    //
+    // by contrast, plus(TemporalAmount) and until(Temporal, TemporalUnit) are inverse operations
+    // because the ChronoPeriod captures the remaining days (including the weeks) after the years and months
     @Override
     long weeksUntil(AbstractDate end) {
-        InternationalFixedDate endDate = InternationalFixedDate.from(end);
-        int offset = (this.day < 1 || endDate.day < 1) && (this.day != endDate.day) &&
-                this.isLeapYear && endDate.isLeapYear ? (this.isBefore(endDate) ? 1 : -1) : 0;
-        long startWeek = this.getProlepticWeek() * 8L + this.getDayOfWeek();
-        long endWeek = endDate.getProlepticWeek() * 8L + end.getDayOfWeek();
+        return (((InternationalFixedDate) end).weekPosition() - weekPosition()) / 16;  // no overflow
+    }
 
-        return (endWeek - startWeek - offset) / 8L;
+    // orders dates by week, then day-of-week with Leap Day and Year Day after day 7
+    private long weekPosition() {
+        return getProlepticWeek() * 16 + (isSpecialDay() ? 8 : getDayOfWeek());
     }
 
     //-----------------------------------------------------------------------
