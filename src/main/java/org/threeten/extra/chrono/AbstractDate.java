@@ -134,6 +134,10 @@ abstract class AbstractDate
 
     ValueRange rangeChrono(ChronoField field) {
         switch (field) {
+            case ALIGNED_DAY_OF_WEEK_IN_MONTH:
+            case ALIGNED_DAY_OF_WEEK_IN_YEAR:
+            case DAY_OF_WEEK:
+                return rangeDayOfWeek();
             case DAY_OF_MONTH:
                 return rangeDayOfMonth();
             case DAY_OF_YEAR:
@@ -148,6 +152,10 @@ abstract class AbstractDate
                 break;
         }
         return getChronology().range(field);
+    }
+
+    ValueRange rangeDayOfWeek() {
+        return ValueRange.of(1, lengthOfWeek());
     }
 
     ValueRange rangeDayOfMonth() {

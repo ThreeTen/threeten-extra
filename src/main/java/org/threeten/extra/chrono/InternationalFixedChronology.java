@@ -31,6 +31,18 @@
  */
 package org.threeten.extra.chrono;
 
+import static java.time.temporal.ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH;
+import static java.time.temporal.ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR;
+import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_MONTH;
+import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_YEAR;
+import static java.time.temporal.ChronoField.DAY_OF_MONTH;
+import static java.time.temporal.ChronoField.DAY_OF_WEEK;
+import static java.time.temporal.ChronoField.DAY_OF_YEAR;
+import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
+import static java.time.temporal.ChronoField.YEAR;
+import static java.time.temporal.ChronoField.YEAR_OF_ERA;
+import static java.time.temporal.ChronoUnit.MONTHS;
+
 import java.io.Serializable;
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -41,12 +53,14 @@ import java.time.chrono.ChronoLocalDateTime;
 import java.time.chrono.ChronoZonedDateTime;
 import java.time.chrono.Chronology;
 import java.time.chrono.Era;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
+import java.time.temporal.TemporalField;
 import java.time.temporal.ValueRange;
 import java.util.Arrays;
 import java.util.List;
-
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,9 +70,8 @@ import org.jspecify.annotations.Nullable;
  * It shares the leap year rule with the Gregorian calendar.
  * Dates are aligned such that {@code 0001-01-01 (Ifc)} is {@code 0001-01-01 (ISO)}.
  * <p>
- * This class is proleptic. It implements only years greater or equal to 1.
- * <p>
- * This class implements a calendar where January 1st is the start of the year.
+ * This class is not proleptic. It implements only years greater or equal to 1.
+ * January 1st is the start of the year.
  * <p>
  * The fields are defined as follows:
  * <ul>
@@ -66,18 +79,22 @@ import org.jspecify.annotations.Nullable;
  * <li>year-of-era - The year-of-era for the current era increases uniformly from the epoch at year 1.
  * <li>proleptic-year - The proleptic year is the same as the year-of-era for the current era.
  * <li>month-of-year - There are 13 months in an International Fixed year, numbered from 1 to 13.
+ *  The extra month is 'Sol', which is inserted between June and July, but this class does not refer to month names directly.
  * <li>day-of-month - There are 28 days in a standard International Fixed month, numbered from 1 to 28,
- *  with day 29 used in months 6 and 12 (month 6 only has 29 days in a leap year).
+ *  with day 29 used in months 6 and 13 (month 6 only has 29 days in a leap year).
  * <li>day-of-year - There are 365 days in a standard International Fixed year and 366 days in a leap year.
  *  The days are numbered accordingly.
  * <li>leap-year - Leap years occur every 4 years, but skips 3 out of four centuries, i.e. when the century
  *  is not divisible by 400. This is the same rule in use for the Gregorian calendar.
- * <li>Week day - every month starts on a Sunday.  Leap-day and year-day are neither part of a week, nor of any month.
+ * <li>day-of-week - every month starts on a Sunday and has 4 complete weeks, so the day-of-week is always 1-7 for days 1-28.
+ *  Note that this means 1 is Sunday, unlike the ISO calendar where 1 is Monday.
+ *  The intercalary days (Leap-Day and Year-Day) are considered to be day 0 of the last week of the month.
+ *  Thus, the last week of the month with Year-Day and Leap-Day has 8 days, numbered 1 to 7 followed by 0.
  * </ul>
  *
  * <h3>Valid range</h3>
- * The supported range is {@code 1-01-01 (Ifc)} to {@code +1,000,000-13-29 (Ifc)}.
- * This corresponds to the ISO dates {@code 0001-01-01 (ISO)} to {@code +1000000-12-31 (ISO)}.
+ * The supported range is {@code 1-01-01 (Ifc)} to {@code +999,999-13-29 (Ifc)}.
+ * This corresponds to the ISO dates {@code 0001-01-01 (ISO)} to {@code +999999-12-31 (ISO)}.
  * Attempting to create or calculate a date outside this range throws {@code DateTimeException}.
  *
  * <h3>Implementation Requirements</h3>
@@ -90,7 +107,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      */
     public static final InternationalFixedChronology INSTANCE = new InternationalFixedChronology();
     /**
-     * Serialization version UID.
+     * Serialization version.
      */
     private static final long serialVersionUID = -8252657100538813526L;
     /**
@@ -98,29 +115,29 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      */
     static final int DAYS_IN_WEEK = 7;
     /**
+     * There are 28 days in a standard month.
+     */
+    static final int DAYS_IN_MONTH = 28;
+    /**
+     * There are 29 days in a long month.
+     */
+    static final int DAYS_IN_MONTH_LONG = 29;
+    /**
+     * There are 13 months of 28 days plus Year-Day, so 365 days in a (non-leap) year.
+     */
+    static final int DAYS_IN_YEAR = 365;
+    /**
      * In all months, there are 4 complete weeks.
      */
     static final int WEEKS_IN_MONTH = 4;
     /**
+     * There are 52 weeks in a year.
+     */
+    private static final int WEEKS_IN_YEAR = 52;
+    /**
      * There are 13 months in a year.
      */
     static final int MONTHS_IN_YEAR = 13;
-    /**
-     * There are 4 weeks of 7 days, or 28 total days in a month.
-     */
-    static final int DAYS_IN_MONTH = WEEKS_IN_MONTH * DAYS_IN_WEEK;
-    /**
-     * There are 29 days in a long month.
-     */
-    static final int DAYS_IN_LONG_MONTH = DAYS_IN_MONTH + 1;
-    /**
-     * There are 13 months of 28 days, or 365 days in a (non-leap) year.
-     */
-    static final int DAYS_IN_YEAR = MONTHS_IN_YEAR * DAYS_IN_MONTH + 1;
-    /**
-     * There are 52 weeks in a year.
-     */
-    static final int WEEKS_IN_YEAR = DAYS_IN_YEAR / DAYS_IN_WEEK;
     /**
      * The number of days in a 400-year cycle.
      */
@@ -134,29 +151,27 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     /**
      * Range of year.
      */
-    static final ValueRange YEAR_RANGE = ValueRange.of(1, 1_000_000L);
+    static final ValueRange YEAR_RANGE = ValueRange.of(1, 999_999L);
     /**
      * Epoch day range.
      */
-    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(
-            DAYS_IN_YEAR + getLeapYearsBefore(1) + 1 - DAYS_0000_TO_1970,
-            DAYS_IN_YEAR * 1_000_001L + getLeapYearsBefore(1_000_001L) - DAYS_0000_TO_1970);
+    static final ValueRange EPOCH_DAY_RANGE = ValueRange.of(-719_162, 364_522_971);
     /**
      * Range of proleptic month.
      */
-    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(13, 1_000_000 * 13L + 12);
+    private static final ValueRange PROLEPTIC_MONTH_RANGE = ValueRange.of(13, 999_999 * 13L + 12);
     /**
      * Range of day of month.
      */
-    static final ValueRange DAY_OF_MONTH_RANGE = ValueRange.of(1, DAYS_IN_MONTH + 1);
+    static final ValueRange DAY_OF_MONTH_RANGE = ValueRange.of(1, DAYS_IN_MONTH, DAYS_IN_MONTH_LONG);
     /**
-     * Range of day of year.
+     * Range of week of month.
      */
-    static final ValueRange DAY_OF_YEAR_NORMAL_RANGE = ValueRange.of(1, DAYS_IN_YEAR);
+    static final ValueRange WEEK_OF_MONTH_RANGE = ValueRange.of(1, WEEKS_IN_MONTH);
     /**
-     * Range of day of leap year.
+     * Range of week of year.
      */
-    static final ValueRange DAY_OF_YEAR_LEAP_RANGE = ValueRange.of(1, DAYS_IN_YEAR + 1);
+    static final ValueRange WEEK_OF_YEAR_RANGE = ValueRange.of(1, WEEKS_IN_YEAR);
     /**
      * Range of month of year.
      */
@@ -164,11 +179,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
     /**
      * Range of eras.
      */
-    static final ValueRange ERA_RANGE = ValueRange.of(1, 1);
-    /**
-     * Empty range: [0, 0].
-     */
-    static final ValueRange EMPTY_RANGE = ValueRange.of(0, 0);
+    private static final ValueRange ERA_RANGE = ValueRange.of(1, 1);
 
     /**
      * Private constructor, that is public to satisfy the {@code ServiceLoader}.
@@ -224,8 +235,8 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      *
      * @param era  the International Fixed era, not null
      * @param yearOfEra  the year-of-era
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param month  the month-of-year, from 1 to 13
+     * @param dayOfMonth  the day-of-month, from 1 to 28, or 29 for Year-Day or Leap-Day
      * @return the International Fixed local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code InternationalFixedEra}
@@ -240,8 +251,8 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      * proleptic-year, month-of-year and day-of-month fields.
      *
      * @param prolepticYear  the proleptic-year
-     * @param month  the month-of-year
-     * @param dayOfMonth  the day-of-month
+     * @param month  the month-of-year, from 1 to 13
+     * @param dayOfMonth  the day-of-month, from 1 to 28, or 29 for Year-Day or Leap-Day
      * @return the International Fixed local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -256,7 +267,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      *
      * @param era  the International Fixed era, not null
      * @param yearOfEra  the year-of-era
-     * @param dayOfYear  the day-of-year
+     * @param dayOfYear  the day-of-year, from 1 to 365, or 366 in a leap year
      * @return the International Fixed local date, not null
      * @throws DateTimeException if unable to create the date
      * @throws ClassCastException if the {@code era} is not a {@code InternationalFixedEra}
@@ -271,7 +282,7 @@ public final class InternationalFixedChronology extends AbstractChronology imple
      * proleptic-year and day-of-year fields.
      *
      * @param prolepticYear  the proleptic-year
-     * @param dayOfYear  the day-of-year
+     * @param dayOfYear  the day-of-year, from 1 to 365, or 366 in a leap year
      * @return the International Fixed local date, not null
      * @throws DateTimeException if unable to create the date
      */
@@ -446,17 +457,15 @@ public final class InternationalFixedChronology extends AbstractChronology imple
             case DAY_OF_WEEK:
             case ALIGNED_DAY_OF_WEEK_IN_MONTH:
             case ALIGNED_DAY_OF_WEEK_IN_YEAR:
-                return ValueRange.of(0, 1, 0, DAYS_IN_WEEK);
+                return ValueRange.of(0, 1, DAYS_IN_WEEK, DAYS_IN_WEEK);
             case DAY_OF_MONTH:
                 return DAY_OF_MONTH_RANGE;
-            case DAY_OF_YEAR:
-                return ChronoField.DAY_OF_YEAR.range();
             case EPOCH_DAY:
                 return EPOCH_DAY_RANGE;
             case ALIGNED_WEEK_OF_MONTH:
-                return ValueRange.of(0, 1, 0, WEEKS_IN_MONTH);
+                return WEEK_OF_MONTH_RANGE;
             case ALIGNED_WEEK_OF_YEAR:
-                return ValueRange.of(0, 1, 0, WEEKS_IN_YEAR);
+                return WEEK_OF_YEAR_RANGE;
             case MONTH_OF_YEAR:
                 return MONTH_OF_YEAR_RANGE;
             case PROLEPTIC_MONTH:
@@ -469,6 +478,66 @@ public final class InternationalFixedChronology extends AbstractChronology imple
             default:
                 return field.range();
         }
+    }
+
+    //-----------------------------------------------------------------------
+    @Override
+    public @Nullable InternationalFixedDate resolveDate(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
+        InternationalFixedDate aligned = resolveWeekFields(fieldValues, resolverStyle);
+        if (aligned != null) {
+            return aligned;
+        }
+        return (InternationalFixedDate) super.resolveDate(fieldValues, resolverStyle);
+    }
+
+    // The inherited resolution treats aligned weeks and days as plain day offsets, which cannot reach Leap Day or
+    // Year Day (day-of-week 0), is wrong after Leap Day in the year form, and in lenient mode is one day early for DAY_OF_WEEK.
+    // Instead, the weeks are added to the first day of the month/year and then the day-of-week is set,
+    // so that STRICT rejects day-of-week 0 in a short week, while SMART and LENIENT overflow to the next week, as with().
+    private @Nullable InternationalFixedDate resolveWeekFields(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
+        ChronoField yearField = fieldValues.containsKey(YEAR) ? YEAR : YEAR_OF_ERA;
+        boolean monthForm = fieldValues.containsKey(MONTH_OF_YEAR);
+        ChronoField weekField = monthForm ? ALIGNED_WEEK_OF_MONTH : ALIGNED_WEEK_OF_YEAR;
+        ChronoField alignedDow = monthForm ? ALIGNED_DAY_OF_WEEK_IN_MONTH : ALIGNED_DAY_OF_WEEK_IN_YEAR;
+        ChronoField dowField = fieldValues.containsKey(alignedDow) ? alignedDow : DAY_OF_WEEK;
+        Long year = fieldValues.get(yearField);
+        Long week = fieldValues.get(weekField);
+        Long dow = fieldValues.get(dowField);
+        if (year == null || week == null || dow == null || fieldValues.containsKey(monthForm ? DAY_OF_MONTH : DAY_OF_YEAR)) {
+            return null;
+        }
+        // set month=1 to unify ALIGNED_DAY_OF_WEEK_IN_MONTH and ALIGNED_DAY_OF_WEEK_IN_YEAR
+        long month = monthForm ? fieldValues.get(MONTH_OF_YEAR) : 1;
+        int y = YEAR_RANGE.checkValidIntValue(year, YEAR);
+        boolean lenient = resolverStyle == ResolverStyle.LENIENT;
+        if (!lenient) {
+            MONTH_OF_YEAR_RANGE.checkValidValue(month, MONTH_OF_YEAR);
+            range(weekField).checkValidValue(week, weekField);
+            range(dowField).checkValidValue(dow, dowField);
+        }
+        // determine the base date, which is the Jan 1st, plus the relative months and relative weeks
+        long weeks = Math.subtractExact(week, 1);
+        InternationalFixedDate base = date(y, 1, 1).plus(Math.subtractExact(month, 1), MONTHS).plusWeeks(weeks);
+        // strict: reject day-of-week 0 in a short week
+        // smart: treat day-of-week 0 as day 8 (which overflows to the next week if the week is short)
+        // lenient: treat day-of-week 0 as day 8 in long weeks, but as day 0 in short weeks
+        long dayOfWeek = dow;
+        if (dayOfWeek == 0) {
+            boolean leapWeek = base.isLeapWeek();
+            if (resolverStyle == ResolverStyle.STRICT && !leapWeek) {
+                throw new DateTimeException("Strict mode rejected day-of-week 0 in week " + week
+                        + (monthForm ? " of month " + month + " of year " : " of year ") + y);
+            }
+            if (leapWeek || !lenient) {
+                dayOfWeek = 8;
+            }
+        }
+        InternationalFixedDate result = (InternationalFixedDate) base.plusDays(dayOfWeek - 1);
+        fieldValues.remove(yearField);
+        fieldValues.remove(MONTH_OF_YEAR);
+        fieldValues.remove(weekField);
+        fieldValues.remove(dowField);
+        return result;
     }
 
     @Override
