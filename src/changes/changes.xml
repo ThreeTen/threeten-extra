@@ -97,7 +97,7 @@
         Return correct error message on construction.
         These alterations include breaking changes.
       </action>
-      <action dev="jodastephen" type="fix">
+      <action dev="jodastephen" type="fix" issue="477">
         Fix International Fixed chronology.
         Reduce the range of valid years to 1 to +999,999.
         Adjust definition so that Year-Day and Leap-Day are within the last week of the month, rather than being outside all weeks.
@@ -106,6 +106,7 @@
         Fix `until()` period calculation across Year-Day and Leap-Day.
         Fix `with()` of aligned-week fields, DAY_OF_MONTH and DAY_OF_YEAR.
         Fix overflow of `plus()` months beyond the int range.
+        Fix date resolution when parsing.
         These alterations include breaking changes.
       </action>
       <action dev="jodastephen" type="fix" issue="420">

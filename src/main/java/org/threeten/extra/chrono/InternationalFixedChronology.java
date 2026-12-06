@@ -31,6 +31,18 @@
  */
 package org.threeten.extra.chrono;
 
+import static java.time.temporal.ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH;
+import static java.time.temporal.ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR;
+import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_MONTH;
+import static java.time.temporal.ChronoField.ALIGNED_WEEK_OF_YEAR;
+import static java.time.temporal.ChronoField.DAY_OF_MONTH;
+import static java.time.temporal.ChronoField.DAY_OF_WEEK;
+import static java.time.temporal.ChronoField.DAY_OF_YEAR;
+import static java.time.temporal.ChronoField.MONTH_OF_YEAR;
+import static java.time.temporal.ChronoField.YEAR;
+import static java.time.temporal.ChronoField.YEAR_OF_ERA;
+import static java.time.temporal.ChronoUnit.MONTHS;
+
 import java.io.Serializable;
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -41,12 +53,14 @@ import java.time.chrono.ChronoLocalDateTime;
 import java.time.chrono.ChronoZonedDateTime;
 import java.time.chrono.Chronology;
 import java.time.chrono.Era;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
+import java.time.temporal.TemporalField;
 import java.time.temporal.ValueRange;
 import java.util.Arrays;
 import java.util.List;
-
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -79,7 +93,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  *
  * <h3>Valid range</h3>
- * The supported range is {@code 1-01-01 (Ifc)} to  {@code +999,999-13-29 (Ifc)}.
+ * The supported range is {@code 1-01-01 (Ifc)} to {@code +999,999-13-29 (Ifc)}.
  * This corresponds to the ISO dates {@code 0001-01-01 (ISO)} to {@code +999999-12-31 (ISO)}.
  * Attempting to create or calculate a date outside this range throws {@code DateTimeException}.
  *
@@ -464,6 +478,66 @@ public final class InternationalFixedChronology extends AbstractChronology imple
             default:
                 return field.range();
         }
+    }
+
+    //-----------------------------------------------------------------------
+    @Override
+    public @Nullable InternationalFixedDate resolveDate(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
+        InternationalFixedDate aligned = resolveWeekFields(fieldValues, resolverStyle);
+        if (aligned != null) {
+            return aligned;
+        }
+        return (InternationalFixedDate) super.resolveDate(fieldValues, resolverStyle);
+    }
+
+    // The inherited resolution treats aligned weeks and days as plain day offsets, which cannot reach Leap Day or
+    // Year Day (day-of-week 0), is wrong after Leap Day in the year form, and in lenient mode is one day early for DAY_OF_WEEK.
+    // Instead, the weeks are added to the first day of the month/year and then the day-of-week is set,
+    // so that STRICT rejects day-of-week 0 in a short week, while SMART and LENIENT overflow to the next week, as with().
+    private @Nullable InternationalFixedDate resolveWeekFields(Map<TemporalField, Long> fieldValues, ResolverStyle resolverStyle) {
+        ChronoField yearField = fieldValues.containsKey(YEAR) ? YEAR : YEAR_OF_ERA;
+        boolean monthForm = fieldValues.containsKey(MONTH_OF_YEAR);
+        ChronoField weekField = monthForm ? ALIGNED_WEEK_OF_MONTH : ALIGNED_WEEK_OF_YEAR;
+        ChronoField alignedDow = monthForm ? ALIGNED_DAY_OF_WEEK_IN_MONTH : ALIGNED_DAY_OF_WEEK_IN_YEAR;
+        ChronoField dowField = fieldValues.containsKey(alignedDow) ? alignedDow : DAY_OF_WEEK;
+        Long year = fieldValues.get(yearField);
+        Long week = fieldValues.get(weekField);
+        Long dow = fieldValues.get(dowField);
+        if (year == null || week == null || dow == null || fieldValues.containsKey(monthForm ? DAY_OF_MONTH : DAY_OF_YEAR)) {
+            return null;
+        }
+        // set month=1 to unify ALIGNED_DAY_OF_WEEK_IN_MONTH and ALIGNED_DAY_OF_WEEK_IN_YEAR
+        long month = monthForm ? fieldValues.get(MONTH_OF_YEAR) : 1;
+        int y = YEAR_RANGE.checkValidIntValue(year, YEAR);
+        boolean lenient = resolverStyle == ResolverStyle.LENIENT;
+        if (!lenient) {
+            MONTH_OF_YEAR_RANGE.checkValidValue(month, MONTH_OF_YEAR);
+            range(weekField).checkValidValue(week, weekField);
+            range(dowField).checkValidValue(dow, dowField);
+        }
+        // determine the base date, which is the Jan 1st, plus the relative months and relative weeks
+        long weeks = Math.subtractExact(week, 1);
+        InternationalFixedDate base = date(y, 1, 1).plus(Math.subtractExact(month, 1), MONTHS).plusWeeks(weeks);
+        // strict: reject day-of-week 0 in a short week
+        // smart: treat day-of-week 0 as day 8 (which overflows to the next week if the week is short)
+        // lenient: treat day-of-week 0 as day 8 in long weeks, but as day 0 in short weeks
+        long dayOfWeek = dow;
+        if (dayOfWeek == 0) {
+            boolean leapWeek = base.isLeapWeek();
+            if (resolverStyle == ResolverStyle.STRICT && !leapWeek) {
+                throw new DateTimeException("Strict mode rejected day-of-week 0 in week " + week
+                        + (monthForm ? " of month " + month + " of year " : " of year ") + y);
+            }
+            if (leapWeek || !lenient) {
+                dayOfWeek = 8;
+            }
+        }
+        InternationalFixedDate result = (InternationalFixedDate) base.plusDays(dayOfWeek - 1);
+        fieldValues.remove(yearField);
+        fieldValues.remove(MONTH_OF_YEAR);
+        fieldValues.remove(weekField);
+        fieldValues.remove(dowField);
+        return result;
     }
 
     @Override

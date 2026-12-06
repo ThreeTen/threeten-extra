@@ -433,11 +433,12 @@ public final class InternationalFixedDate
     //-----------------------------------------------------------------------
     @Override
     ValueRange rangeDayOfWeek() {
-        // last week when Year-Day and Leap-Day are possible has the range (0,7)
-        if ((month == 6 && day >= 22 && isLeapYear) || (month == 13 && day >= 22)) {
-            return ValueRange.of(0, DAYS_IN_WEEK);
-        }
-        return ValueRange.of(1, DAYS_IN_WEEK);
+        // range is (0,7) within the last week of the month when Year-Day and Leap-Day are possible
+        return ValueRange.of(isLeapWeek() ? 0 : 1, DAYS_IN_WEEK);
+    }
+
+    boolean isLeapWeek() {
+        return (month == 6 && day >= 22 && isLeapYear) || (month == 13 && day >= 22);
     }
 
     @Override
@@ -601,7 +602,7 @@ public final class InternationalFixedDate
     // the impact of this is that plusWeeks() and until(WEEKS) are not inverse operations
     //
     // by contrast, plus(TemporalAmount) and until(Temporal, TemporalUnit) are inverse operations
-    // because they capture both weeks and days
+    // because the ChronoPeriod captures the remaining days (including the weeks) after the years and months
     @Override
     long weeksUntil(AbstractDate end) {
         return (((InternationalFixedDate) end).weekPosition() - weekPosition()) / 16;  // no overflow
