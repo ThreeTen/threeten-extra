@@ -113,13 +113,14 @@ import org.jspecify.annotations.Nullable;
  * operation on the same thread throws {@code IllegalStateException}.
  * <p>
  * Re-entry is only detected on the same thread. If an update operation blocks
- * waiting for another thread that updates this clock, or a clock with shared
- * updates, the update never succeeds and keeps retrying, consuming CPU
- * without reporting an error.
+ * waiting for another thread that updates this clock, the update may succeed
+ * after a retry once the other thread completes. An operation that remains
+ * blocked has not yet reached its retry.
  * <p>
  * Updates are not guaranteed to complete in bounded time. A slow update
  * operation competing with other threads that update the clock continuously
- * may be retried indefinitely. This is not expected in normal test usage.
+ * may be retried indefinitely if each completed operation conflicts with
+ * another update. This is not expected in normal test usage.
  * <p>
  * While update semantics are expressed in terms of {@code ZonedDateTime}, that
  * imposes no requirements on implementation details. The implementation may

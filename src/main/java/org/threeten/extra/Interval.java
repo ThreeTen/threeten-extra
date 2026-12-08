@@ -536,6 +536,7 @@ public final class Interval
      * The result is true if this interval starts at or after the end of the specified interval.
      * Since intervals do not include their end points, this will return true if the
      * two intervals abut.
+     * If this interval equals the specified interval, the result is always false.
      * An empty interval behaves as though it is an instant for comparison purposes.
      *
      * @param interval  the other interval to compare to, not null
@@ -551,6 +552,7 @@ public final class Interval
      * The result is true if this interval ends at or before the start of the specified interval.
      * Since intervals do not include their end points, this will return true if the
      * two intervals abut.
+     * If this interval equals the specified interval, the result is always false.
      * An empty interval behaves as though it is an instant for comparison purposes.
      *
      * @param interval  the other interval to compare to, not null

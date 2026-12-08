@@ -80,8 +80,9 @@ final class SystemUtcRules extends UtcRules implements Serializable {
         /**
          * Constructor.
          *
-         * @param dates  the dates of the leap seconds, as Modified Julian Days
-         * @param offsets  the UTC-TAI offsets after each leap second
+         * @param dates  the Modified Julian Days of the leap seconds, where the first
+         *  entry is a baseline with a zero leap second adjustment rather than a leap second
+         * @param offsets  the TAI-UTC offsets after each date
          */
         private Data(long[] dates, int[] offsets) {
             super();

@@ -738,7 +738,8 @@ public final class LocalDateRange
      * An empty range behaves as though it is a date for comparison purposes.
      *
      * @param date  the other date to compare to, not null
-     * @return true if the end of this range is before or equal to the specified date
+     * @return true if the inclusive end date of this range is before the specified date,
+     *  and this is not an empty range located at the same date as the specified date
      */
     public boolean isBefore(LocalDate date) {
         Objects.requireNonNull(date, "date");
