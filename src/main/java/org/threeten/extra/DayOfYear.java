@@ -100,7 +100,6 @@ public final class DayOfYear
      * <p>
      * This will query the {@link java.time.Clock#systemDefaultZone() system clock} in the default
      * time-zone to obtain the current day-of-year.
-     * The zone and offset will be set based on the time-zone in the clock.
      * <p>
      * Using this method will prevent the ability to use an alternate clock for testing
      * because the clock is hard-coded.
@@ -261,7 +260,6 @@ public final class DayOfYear
      * Gets the range of valid values for the specified field.
      * <p>
      * The range object expresses the minimum and maximum valid values for a field.
-     * This day-of-year is used to enhance the accuracy of the returned range.
      * If it is not possible to return the range, because the field is not supported
      * or for some other reason, an exception is thrown.
      * <p>
@@ -456,7 +454,7 @@ public final class DayOfYear
      * <p>
      * The day-of-year value 366 is only valid in a leap year.
      *
-     * @param year  the year to use, from MIN_YEAR to MAX_YEAR
+     * @param year  the year to use, from {@link Year#MIN_VALUE} to {@link Year#MAX_VALUE}
      * @return the local date formed from this day and the specified year, not null
      * @throws DateTimeException if the year is invalid or this is day 366 and the year is not a leap year
      */

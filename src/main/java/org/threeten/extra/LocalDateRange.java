@@ -117,7 +117,7 @@ public final class LocalDateRange
      * to indicate an unbounded far-past or far-future.
      * <p>
      * The start inclusive date must not be {@code LocalDate.MAX} or {@code LocalDate.MAX.minusDays(1)}.
-     * The end inclusive date must not be {@code LocalDate.MIN} or {@code LocalDate.MIN.plusDays(1)}.
+     * The end exclusive date must not be {@code LocalDate.MIN} or {@code LocalDate.MIN.plusDays(1)}.
      * No empty range can exist at {@code LocalDate.MIN} or {@code LocalDate.MAX}.
      *
      * @param startInclusive  the inclusive start date, not null
@@ -167,7 +167,7 @@ public final class LocalDateRange
     /**
      * Obtains an instance of {@code LocalDateRange} from the start and a period.
      * <p>
-     * The end date is calculated as the start plus the duration.
+     * The end date is calculated as the start plus the period.
      * The period may contain negative components, but the end date must not be before the start date,
      * so the net effect of the period must not be negative.
      * <p>
@@ -280,7 +280,7 @@ public final class LocalDateRange
      * <p>
      * The string must consist of one of the following three formats:
      * <ul>
-     * <li>a representations of an {@link LocalDate}, followed by a forward slash,
+     * <li>a representation of a {@link LocalDate}, followed by a forward slash,
      *  followed by a representation of a {@link LocalDate}
      * <li>a representation of an {@link LocalDate}, followed by a forward slash,
      *  followed by a representation of a {@link Period}
@@ -375,7 +375,7 @@ public final class LocalDateRange
     /**
      * Gets the start date of this range, inclusive.
      * <p>
-     * This will return {@code LocalDate#MIN} if the range is unbounded at the start.
+     * This will return {@code LocalDate.MIN} if the range is unbounded at the start.
      * In this case, the range includes all dates into the far-past.
      * <p>
      * This never returns {@code LocalDate.MAX} or {@code LocalDate.MAX.minusDays(1)}.
@@ -526,8 +526,8 @@ public final class LocalDateRange
      * <p>
      * This checks if the specified date is within the bounds of this range.
      * If this range is empty then this method always returns false.
-     * Else if this range has an unbounded start then {@code contains(LocalDate#MIN)} returns true.
-     * Else if this range has an unbounded end then {@code contains(LocalDate#MAX)} returns true.
+     * Else if this range has an unbounded start then {@code contains(LocalDate.MIN)} returns true.
+     * Else if this range has an unbounded end then {@code contains(LocalDate.MAX)} returns true.
      * 
      * @param date  the date to check for, not null
      * @return true if this range contains the date
@@ -738,7 +738,8 @@ public final class LocalDateRange
      * An empty range behaves as though it is a date for comparison purposes.
      *
      * @param date  the other date to compare to, not null
-     * @return true if the start of this range is before the specified date
+     * @return true if the inclusive end date of this range is before the specified date,
+     *  and this is not an empty range located at the same date as the specified date
      */
     public boolean isBefore(LocalDate date) {
         Objects.requireNonNull(date, "date");
@@ -849,7 +850,7 @@ public final class LocalDateRange
      * The output will be the ISO-8601 format formed by combining the
      * {@code toString()} methods of the two dates, separated by a forward slash.
      *
-     * @return a string representation of this date, not null
+     * @return a string representation of this range, not null
      */
     @Override
     @ToString

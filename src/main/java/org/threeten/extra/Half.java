@@ -139,7 +139,7 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
      * This method matches the signature of the functional interface {@link TemporalQuery}
      * allowing it to be used in queries via method reference, {@code Half::from}.
      *
-     * @param temporal  the temporal-time object to convert, not null
+     * @param temporal  the temporal object to convert, not null
      * @return the half-of-year, not null
      * @throws DateTimeException if unable to convert to a {@code Half}
      */
@@ -166,8 +166,7 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
     /**
      * Gets the half-of-year {@code int} value.
      * <p>
-     * The values are numbered following the ISO-8601 standard,
-     * from 1 (H1) to 2 (H2).
+     * The values are numbered from 1 (H1) to 2 (H2).
      *
      * @return the half-of-year, from 1 (H1) to 2 (H2)
      */
@@ -203,7 +202,7 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * If the field is {@link TemporalFields#HALF_OF_YEAR HALF_OF_YEAR} then
      * this method returns true.
-     * All {@code ChronoField} instances will return false.
+     * All other {@code ChronoField} instances will return false.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.isSupportedBy(TemporalAccessor)}
@@ -227,13 +226,12 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
      * Gets the range of valid values for the specified field.
      * <p>
      * The range object expresses the minimum and maximum valid values for a field.
-     * This half is used to enhance the accuracy of the returned range.
      * If it is not possible to return the range, because the field is not supported
      * or for some other reason, an exception is thrown.
      * <p>
      * If the field is {@link TemporalFields#HALF_OF_YEAR HALF_OF_YEAR} then the
      * range of the half-of-year, from 1 to 2, will be returned.
-     * All {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
+     * All other {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.rangeRefinedBy(TemporalAccessor)}
@@ -265,7 +263,7 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * If the field is {@link TemporalFields#HALF_OF_YEAR HALF_OF_YEAR} then the
      * value of the half-of-year, from 1 to 2, will be returned.
-     * All {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
+     * All other {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.getFrom(TemporalAccessor)}
@@ -360,7 +358,7 @@ public enum Half implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * This takes a flag to determine whether to return the length for a leap year or not.
      * <p>
-     * H1 has 181 in a standard year and 182 days in a leap year.
+     * H1 has 181 days in a standard year and 182 days in a leap year.
      * H2 has 184 days.
      *
      * @param leapYear  true if the length is required for a leap year

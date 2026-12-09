@@ -102,7 +102,6 @@ public final class DayOfMonth
      * <p>
      * This will query the {@link java.time.Clock#systemDefaultZone() system clock} in the default
      * time-zone to obtain the current day-of-month.
-     * The zone and offset will be set based on the time-zone in the clock.
      * <p>
      * Using this method will prevent the ability to use an alternate clock for testing
      * because the clock is hard-coded.
@@ -263,7 +262,6 @@ public final class DayOfMonth
      * Gets the range of valid values for the specified field.
      * <p>
      * The range object expresses the minimum and maximum valid values for a field.
-     * This day-of-month is used to enhance the accuracy of the returned range.
      * If it is not possible to return the range, because the field is not supported
      * or for some other reason, an exception is thrown.
      * <p>
@@ -353,13 +351,13 @@ public final class DayOfMonth
 
     //-----------------------------------------------------------------------
     /**
-     * Checks if the year-month is valid for this year.
+     * Checks if the year-month is valid for this day-of-month.
      * <p>
-     * This method checks whether this day and the input year and month form
+     * This method checks whether this day-of-month and the input year-month form
      * a valid date.
      *
-     * @param yearMonth  the year month to validate, null returns false
-     * @return true if the year and month are valid for this day
+     * @param yearMonth  the year-month to validate, null returns false
+     * @return true if the year-month is valid for this day-of-month
      */
     public boolean isValidYearMonth(@Nullable YearMonth yearMonth) {
         return yearMonth != null && yearMonth.isValidDay(day);
@@ -436,10 +434,10 @@ public final class DayOfMonth
      * </pre>
      * <p>
      * If this day-of-month is invalid for the month then it will be changed
-     * to the last valid date for the month.
+     * to the last valid day for the month.
      *
      * @param month  the month-of-year to use, not null
-     * @return the year-month formed from this year and the specified month, not null
+     * @return the month-day formed from this day and the specified month, not null
      */
     public MonthDay atMonth(Month month) {
         return MonthDay.of(month, Math.min(day, month.maxLength()));
@@ -456,10 +454,10 @@ public final class DayOfMonth
      * </pre>
      * <p>
      * If this day-of-month is invalid for the month then it will be changed
-     * to the last valid date for the month.
+     * to the last valid day for the month.
      *
      * @param month  the month-of-year to use, from 1 (January) to 12 (December)
-     * @return the year-month formed from this year and the specified month, not null
+     * @return the month-day formed from this day and the specified month, not null
      * @throws DateTimeException if the month is invalid
      */
     public MonthDay atMonth(int month) {
@@ -469,13 +467,13 @@ public final class DayOfMonth
     /**
      * Combines this day-of-month with a year-month to create a {@code LocalDate}.
      * <p>
-     * This returns a {@code LocalDate} formed from this year and the specified year-month.
+     * This returns a {@code LocalDate} formed from this day and the specified year-month.
      * <p>
      * If this day-of-month is invalid for the year-month then it will be changed
      * to the last valid date for the month.
      *
      * @param yearMonth  the year-month to use, not null
-     * @return the local date formed from this year and the specified year-month, not null
+     * @return the local date formed from this day and the specified year-month, not null
      */
     public LocalDate atYearMonth(YearMonth yearMonth) {
         return yearMonth.atDay(Math.min(day, yearMonth.lengthOfMonth()));

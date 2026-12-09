@@ -159,7 +159,7 @@ public enum Quarter implements TemporalAccessor, TemporalAdjuster {
      * This method matches the signature of the functional interface {@link TemporalQuery}
      * allowing it to be used in queries via method reference, {@code Quarter::from}.
      *
-     * @param temporal  the temporal-time object to convert, not null
+     * @param temporal  the temporal object to convert, not null
      * @return the quarter-of-year, not null
      * @throws DateTimeException if unable to convert to a {@code Quarter}
      */
@@ -223,7 +223,7 @@ public enum Quarter implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * If the field is {@link IsoFields#QUARTER_OF_YEAR QUARTER_OF_YEAR} then
      * this method returns true.
-     * All {@code ChronoField} instances will return false.
+     * All other {@code ChronoField} instances will return false.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.isSupportedBy(TemporalAccessor)}
@@ -247,13 +247,12 @@ public enum Quarter implements TemporalAccessor, TemporalAdjuster {
      * Gets the range of valid values for the specified field.
      * <p>
      * The range object expresses the minimum and maximum valid values for a field.
-     * This quarter is used to enhance the accuracy of the returned range.
      * If it is not possible to return the range, because the field is not supported
      * or for some other reason, an exception is thrown.
      * <p>
      * If the field is {@link IsoFields#QUARTER_OF_YEAR QUARTER_OF_YEAR} then the
      * range of the quarter-of-year, from 1 to 4, will be returned.
-     * All {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
+     * All other {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.rangeRefinedBy(TemporalAccessor)}
@@ -285,7 +284,7 @@ public enum Quarter implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * If the field is {@link IsoFields#QUARTER_OF_YEAR QUARTER_OF_YEAR} then the
      * value of the quarter-of-year, from 1 to 4, will be returned.
-     * All {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
+     * All other {@code ChronoField} instances will throw an {@code UnsupportedTemporalTypeException}.
      * <p>
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.getFrom(TemporalAccessor)}
@@ -380,7 +379,7 @@ public enum Quarter implements TemporalAccessor, TemporalAdjuster {
      * <p>
      * This takes a flag to determine whether to return the length for a leap year or not.
      * <p>
-     * Q1 has 90 in a standard year and 91 days in a leap year.
+     * Q1 has 90 days in a standard year and 91 days in a leap year.
      * Q2 has 91 days.
      * Q3 and Q4 have 92 days.
      *

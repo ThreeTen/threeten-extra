@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * in each quarter, which spans 35 days: February, May, August, November; and December in leap years.
  * <li>day-of-year - There are 364 days in a standard Symmetry454 year and 371 days in a leap year.
  *  The days are numbered accordingly.
- * <li>leap-year - Leap years occur every 5 or 6 years, evenly spread over 293 years according the formula:
+ * <li>leap-year - Leap years occur every 5 or 6 years, evenly spread over 293 years according to the formula:
  *     (52 &gt; ((52 * year + 146) % 293)).
  * <li>Week day - every month starts on a Monday.  There are no days outside the week or month.
  * </ul>
@@ -248,7 +248,7 @@ public final class Symmetry454Chronology
      * @param dayOfMonth  the Symmetry454 day-of-month
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
-     * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
+     * @throws ClassCastException if the {@code era} is not an {@code IsoEra}
      */
     @Override
     public Symmetry454Date date(Era era, int yearOfEra, int month, int dayOfMonth) {
@@ -279,7 +279,7 @@ public final class Symmetry454Chronology
      * @param dayOfYear  the Symmetry454 day-of-year
      * @return the Symmetry454 local date, not null
      * @throws DateTimeException if unable to create the date
-     * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
+     * @throws ClassCastException if the {@code era} is not an {@code IsoEra}
      */
     @Override
     public Symmetry454Date dateYearDay(Era era, int yearOfEra, int dayOfYear) {

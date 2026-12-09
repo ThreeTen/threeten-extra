@@ -75,7 +75,7 @@ import org.jspecify.annotations.Nullable;
  *   In leap years, December has 37 days.
  * <li>day-of-year - There are 364 days in a standard Symmetry010 year and 371 days in a leap year.
  *   The days are numbered accordingly.
- * <li>leap-year - Leap years occur every 5 or 6 years, evenly spread over 293 years according the formula:
+ * <li>leap-year - Leap years occur every 5 or 6 years, evenly spread over 293 years according to the formula:
  *   (52 &gt; ((52 * year + 146) % 293)).
  * <li>Week day - every year and every quarter starts on a Monday.
  *   In each quarter, the first month starts on a Monday, the second month on a Wednesday and the 3rd on a Saturday.
@@ -255,7 +255,7 @@ public final class Symmetry010Chronology
      * @param dayOfMonth  the Symmetry010 day-of-month
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
-     * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
+     * @throws ClassCastException if the {@code era} is not an {@code IsoEra}
      */
     @Override
     public Symmetry010Date date(Era era, int yearOfEra, int month, int dayOfMonth) {
@@ -286,7 +286,7 @@ public final class Symmetry010Chronology
      * @param dayOfYear  the Symmetry010 day-of-year
      * @return the Symmetry010 local date, not null
      * @throws DateTimeException if unable to create the date
-     * @throws ClassCastException if the {@code era} is not a {@code IsoEra}
+     * @throws ClassCastException if the {@code era} is not an {@code IsoEra}
      */
     @Override
     public Symmetry010Date dateYearDay(Era era, int yearOfEra, int dayOfYear) {

@@ -179,7 +179,7 @@ public final class Hours
      * For example, the following are valid inputs:
      * <pre>
      *   "PT2H"            -- Hours.of(2)
-     *   "PT-HM"           -- Hours.of(-2)
+     *   "PT-2H"           -- Hours.of(-2)
      *   "-PT2H"           -- Hours.of(-2)
      *   "-PT-2H"          -- Hours.of(2)
      *   "P3D"             -- Hours.of(3 * 24)
@@ -385,7 +385,7 @@ public final class Hours
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param hours  the amount of hours to add, may be negative
+     * @param hours  the amount of hours to subtract, may be negative
      * @return a {@code Hours} based on this instance with the requested amount subtracted, not null
      * @throws ArithmeticException if the result overflows an int
      */
@@ -441,22 +441,22 @@ public final class Hours
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Hours negated() {
         return multipliedBy(-1);
     }
 
     /**
-     * Returns a copy of this duration with a positive length.
+     * Returns a copy of this amount with a positive length.
      * <p>
-     * This method returns a positive duration by effectively removing the sign from any negative total length.
+     * This method returns a positive amount by effectively removing the sign from any negative total length.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
      * @return the absolute amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Hours abs() {
         return hours < 0 ? negated() : this;
@@ -572,7 +572,7 @@ public final class Hours
     /**
      * Checks if this amount is equal to the specified {@code Hours}.
      * <p>
-     * The comparison is based on the total length of the durations.
+     * The comparison is based on the total length of the amounts.
      *
      * @param otherAmount  the other amount, null returns false
      * @return true if the other amount is equal to this one

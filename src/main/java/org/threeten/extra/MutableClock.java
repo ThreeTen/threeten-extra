@@ -79,6 +79,12 @@ import org.jspecify.annotations.Nullable;
  * since clock-sensitive components are likely to assume that time is
  * monotonically increasing.
  * <p>
+ * Extreme instants should be avoided. {@link #setInstant(Instant)} accepts any
+ * {@code Instant}, but the update operations convert the current instant to a
+ * {@code ZonedDateTime}, which supports a narrower range. If the clock is set
+ * near {@link Instant#MIN} or {@link Instant#MAX}, every update operation
+ * throws {@code DateTimeException}, even one that would not change the value.
+ * <p>
  * Update semantics are expressed in terms of {@link ZonedDateTime}. The steps
  * of each update are as follows:
  * <ol>
@@ -105,6 +111,16 @@ import org.jspecify.annotations.Nullable;
  * {@code TemporalField} passed to an update must be side-effect-free.
  * Updating this clock, or a clock with shared updates, from within an update
  * operation on the same thread throws {@code IllegalStateException}.
+ * <p>
+ * Re-entry is only detected on the same thread. If an update operation blocks
+ * waiting for another thread that updates this clock, the update may succeed
+ * after a retry once the other thread completes. An operation that remains
+ * blocked has not yet reached its retry.
+ * <p>
+ * Updates are not guaranteed to complete in bounded time. A slow update
+ * operation competing with other threads that update the clock continuously
+ * may be retried indefinitely if each completed operation conflicts with
+ * another update. This is not expected in normal test usage.
  * <p>
  * While update semantics are expressed in terms of {@code ZonedDateTime}, that
  * imposes no requirements on implementation details. The implementation may
@@ -175,6 +191,10 @@ public final class MutableClock
 
     /**
      * Overrides the instant of this clock with the specified value.
+     * <p>
+     * Any instant is accepted, but if it is outside the range supported by
+     * {@code ZonedDateTime} for this clock's time-zone, subsequent update
+     * operations will throw {@code DateTimeException}.
      *
      * @param instant the new instant for this clock, not null
      */

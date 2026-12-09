@@ -388,7 +388,7 @@ public final class DiscordianChronology
     /**
      * Checks if the specified year is a leap year.
      * <p>
-     * A Discordian proleptic-year is leap if the remainder after division by four equals zero.
+     * A Discordian proleptic-year is leap if the remainder after subtracting 1166 and dividing by four equals zero.
      * There are two special cases.
      * If the year minus 1166 is divisible by 100 it is not a leap year, unless
      * it is also divisible by 400, when it is a leap year.

@@ -31,7 +31,6 @@
  */
 package org.threeten.extra.chrono;
 
-import java.time.DateTimeException;
 import java.time.DayOfWeek;
 import java.time.Month;
 import java.util.Objects;
@@ -183,7 +182,6 @@ public final class AccountingChronologyBuilder {
      *
      * @return the created chronology, not null
      * @throws IllegalStateException if any of the required fields are invalid
-     * @throws DateTimeException if the chronology cannot be built
      */
     public AccountingChronology toChronology() {
         //noinspection DataFlowIssue - nullness checked in the constructor of AccountingChronology

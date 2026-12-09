@@ -426,6 +426,12 @@ public final class InternationalFixedDate
      * Creates the date in the given week of the month with the given day-of-week.
      * Day-of-week 0 is Leap Day or Year Day, which only exists in the last week of a long month,
      * otherwise this resolves to the last day of the week.
+     *
+     * @param prolepticYear  the proleptic-year
+     * @param month  the month-of-year, from 1 to 13
+     * @param week0  the zero-based week-of-month, from 0 to 3
+     * @param dayOfWeek  the day-of-week, from 0 to 7
+     * @return the date, not null
      */
     private static InternationalFixedDate ofWeekAndDayOfWeek(int prolepticYear, int month, int week0, int dayOfWeek) {
         int dom;
@@ -497,7 +503,7 @@ public final class InternationalFixedDate
      * Month lengths do not match those of the ISO calendar system.
      * <p>
      * Months have 28 days, except June which has 29 in leap years
-     * and December (month 13) which always has 29 days.
+     * and the 13th month which always has 29 days.
      *
      * @return the length of the month in days
      */

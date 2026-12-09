@@ -132,7 +132,6 @@ public final class YearWeek
      * <p>
      * This will query the {@link java.time.Clock#systemDefaultZone() system clock} in the default
      * time-zone to obtain the current year-week.
-     * The zone and offset will be set based on the time-zone in the clock.
      * <p>
      * Using this method will prevent the ability to use an alternate clock for testing
      * because the clock is hard-coded.
@@ -579,7 +578,7 @@ public final class YearWeek
      * The supported fields behave as follows:
      * <ul>
      * <li>{@code WEEK_OF_WEEK_BASED_YEAR} -
-     *  Returns a {@code YearWeek} with the specified week-of-year set as per {@link #withWeek(int)}.
+     *  Returns a {@code YearWeek} with the specified week-of-week-based-year set as per {@link #withWeek(int)}.
      * <li>{@code WEEK_BASED_YEAR} -
      *  Returns a {@code YearWeek} with the specified year set as per {@link #withYear(int)}.
      * </ul>
@@ -589,7 +588,7 @@ public final class YearWeek
      * If the field is not a {@code ChronoField}, then the result of this method
      * is obtained by invoking {@code TemporalField.adjustInto(Temporal, long)}
      * passing {@code this} as the argument. In this case, the field determines
-     * whether and how to adjust the instant.
+     * whether and how to perform the adjustment.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
@@ -682,8 +681,8 @@ public final class YearWeek
      * in terms of the unit added. If it is not possible to add the amount, because the
      * unit is not supported or for some other reason, an exception is thrown.
      * <p>
-     * If the field is a {@link ChronoUnit} then the addition is implemented here.
-     * The supported fields behave as follows:
+     * If the unit is a {@link ChronoUnit} then the addition is implemented here.
+     * The supported units behave as follows:
      * <ul>
      * <li>{@code WEEKS} -
      *  Returns a {@code YearWeek} with the weeks added as per {@link #plusWeeks(long)}.
@@ -919,7 +918,7 @@ public final class YearWeek
      * The {@code Temporal} passed to this method is converted to a
      * {@code YearWeek} using {@link #from(TemporalAccessor)}.
      * For example, the period in years between two year-weeks can be calculated
-     * using {@code startYearWeek.until(endYearWeek, YEARS)}.
+     * using {@code startYearWeek.until(endYearWeek, WEEK_BASED_YEARS)}.
      * <p>
      * The calculation returns a whole number, representing the number of
      * complete units between the two year-weeks.
@@ -947,7 +946,7 @@ public final class YearWeek
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param endExclusive  the end date, exclusive, which is converted to a {@code YearWeek}, not null
+     * @param endExclusive  the end year-week, exclusive, which is converted to a {@code YearWeek}, not null
      * @param unit  the unit to measure the amount in, not null
      * @return the amount of time between this year-week and the end year-week
      * @throws DateTimeException if the amount cannot be calculated, or the end
@@ -1004,7 +1003,7 @@ public final class YearWeek
     /**
      * Combines this year-week with a day-of-week to create a {@code LocalDate}.
      * <p>
-     * This returns a {@code LocalDate} formed from this year-week and the specified day-of-Week.
+     * This returns a {@code LocalDate} formed from this year-week and the specified day-of-week.
      * <p>
      * This method can be used as part of a chain to produce a date:
      * <pre>
@@ -1033,7 +1032,7 @@ public final class YearWeek
 
     //-----------------------------------------------------------------------
     /**
-     * Compares this year-week to another
+     * Compares this year-week to another.
      * <p>
      * The comparison is based first on the value of the year, then on the value of the week.
      * It is "consistent with equals", as defined by {@link Comparable}.

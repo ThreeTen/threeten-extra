@@ -251,7 +251,7 @@ public final class Months
      *
      * @param startDateInclusive  the start date, inclusive, not null
      * @param endDateExclusive  the end date, exclusive, not null
-     * @return the number of months between this date and the end date, not null
+     * @return the number of months between the start and end dates, not null
      */
     public static Months between(Temporal startDateInclusive, Temporal endDateExclusive) {
         return of(Math.toIntExact(MONTHS.between(startDateInclusive, endDateExclusive)));
@@ -403,7 +403,7 @@ public final class Months
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
-     * @param months  the amount of months to add, may be negative
+     * @param months  the amount of months to subtract, may be negative
      * @return a {@code Months} based on this instance with the requested amount subtracted, not null
      * @throws ArithmeticException if the result overflows an int
      */
@@ -459,22 +459,22 @@ public final class Months
      *
      * @return the negated amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Months negated() {
         return multipliedBy(-1);
     }
 
     /**
-     * Returns a copy of this duration with a positive length.
+     * Returns a copy of this amount with a positive length.
      * <p>
-     * This method returns a positive duration by effectively removing the sign from any negative total length.
+     * This method returns a positive amount by effectively removing the sign from any negative total length.
      * <p>
      * This instance is immutable and unaffected by this method call.
      *
      * @return the absolute amount, not null
      * @throws ArithmeticException if numeric overflow occurs, which only happens if
-     *  the amount is {@code Long.MIN_VALUE}
+     *  the amount is {@code Integer.MIN_VALUE}
      */
     public Months abs() {
         return months < 0 ? negated() : this;
@@ -576,7 +576,7 @@ public final class Months
     /**
      * Checks if this amount is equal to the specified {@code Months}.
      * <p>
-     * The comparison is based on the total length of the durations.
+     * The comparison is based on the total length of the amounts.
      *
      * @param otherAmount  the other amount, null returns false
      * @return true if the other amount is equal to this one

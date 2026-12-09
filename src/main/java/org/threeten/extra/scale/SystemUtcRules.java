@@ -77,7 +77,13 @@ final class SystemUtcRules extends UtcRules implements Serializable {
     private static final class Data implements Serializable {
         /** Serialization version. */
         private static final long serialVersionUID = -3655687912882817265L;
-        /** Constructor. */
+        /**
+         * Constructor.
+         *
+         * @param dates  the Modified Julian Days of the leap seconds, where the first
+         *  entry is a baseline with a zero leap second adjustment rather than a leap second
+         * @param offsets  the TAI-UTC offsets after each date
+         */
         private Data(long[] dates, int[] offsets) {
             super();
             this.dates = dates;
