@@ -115,6 +115,11 @@
         or from 1 to +999,999 for chronologies that do not support negative years.
         This is a breaking change for some chronologies.
       </action>
+      <action dev="jodastephen" type="fix" issue="480">
+        Fix Discordian chronology to follow the chronology design principles.
+        Major refactor, changing with/plus/minus/until.
+        Theis refactor can be considered a breaking change.
+      </action>
       <action dev="jodastephen" type="fix" issue="420">
         Throw correct exception from `Interval` and `LocalDateRange` parse of strings starting with '/'.
       </action>
