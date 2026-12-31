@@ -208,6 +208,7 @@ public class TestMinutes {
             {"P3M"},
             {"P3"},
             {"P-3"},
+            {"P"},
             {"PM"},
             {"T3"},
             {"P3M"},
@@ -220,6 +221,16 @@ public class TestMinutes {
     @MethodSource("data_invalid")
     public void test_parse_CharSequence_invalid(String str) {
         assertThrows(DateTimeParseException.class, () -> Minutes.parse(str));
+    }
+
+    @Test
+    public void test_parse_CharSequence_intermediateOverflow() {
+        assertEquals(Minutes.of(Integer.MAX_VALUE), Minutes.parse("PT35791395H-53M"));
+    }
+
+    @Test
+    public void test_parse_CharSequence_intermediateOverflowBeforeLeadingSign() {
+        assertEquals(Minutes.of(Integer.MIN_VALUE), Minutes.parse("-PT35791395H-52M"));
     }
 
     @Test

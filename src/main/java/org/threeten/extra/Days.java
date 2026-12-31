@@ -216,7 +216,7 @@ public final class Days
             String weeksStr = matcher.group(2);
             String daysStr = matcher.group(3);
             if (weeksStr != null || daysStr != null) {
-                int days = 0;
+                long days = 0;
                 if (daysStr != null) {
                     try {
                         days = Integer.parseInt(daysStr);
@@ -227,13 +227,13 @@ public final class Days
                 try {
                     if (weeksStr != null) {
                         try {
-                            int weeks = Math.multiplyExact(Integer.parseInt(weeksStr), DAYS_PER_WEEK);
-                            days = Math.addExact(days, weeks);
+                            long weeks = (long) Integer.parseInt(weeksStr) * DAYS_PER_WEEK;
+                            days += weeks;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to a Days, non-numeric weeks", text, 0, ex);
                         }
                     }
-                    return of(Math.multiplyExact(days, negate));
+                    return of(Math.toIntExact(days * negate));
                 } catch (ArithmeticException ex) {
                     throw new DateTimeParseException("Text cannot be parsed to a Days, overflow", text, 0, ex);
                 }
