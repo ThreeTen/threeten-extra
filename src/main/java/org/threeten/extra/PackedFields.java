@@ -287,7 +287,7 @@ public final class PackedFields {
             long min = newValue % 100;
             HOUR_OF_DAY.checkValidValue(hour);
             MINUTE_OF_HOUR.checkValidValue(min);
-            return (R) temporal.with(HOUR_OF_DAY, hour).with(MINUTE_OF_HOUR, min);
+            return (R) temporal.with(MINUTE_OF_DAY, hour * 60 + min);
         }
 
         //-----------------------------------------------------------------------

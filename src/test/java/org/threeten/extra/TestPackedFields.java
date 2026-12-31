@@ -41,6 +41,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
@@ -153,6 +155,15 @@ public class TestPackedFields {
     @Test
     public void test_hourMin_adjustInto() {
         assertEquals(LocalTime.of(11, 30), LocalTime.MIDNIGHT.with(PackedFields.PACKED_HOUR_MIN, 1130));
+    }
+
+    @Test
+    public void test_hourMin_adjustInto_zoneGap() {
+        // In Chatham the clock jumps from 02:45 to 03:45 on this date.
+        ZoneId zone = ZoneId.of("Pacific/Chatham");
+        ZonedDateTime time = ZonedDateTime.of(2024, 9, 29, 1, 55, 12, 345, zone);
+        ZonedDateTime expected = ZonedDateTime.of(2024, 9, 29, 2, 15, 12, 345, zone);
+        assertEquals(expected, time.with(PackedFields.PACKED_HOUR_MIN, 215));
     }
 
     @Test
