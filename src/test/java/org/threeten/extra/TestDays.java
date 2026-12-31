@@ -257,6 +257,16 @@ public class TestDays {
     }
 
     @Test
+    public void test_parse_CharSequence_intermediateOverflow() {
+        assertEquals(Days.of(Integer.MAX_VALUE), Days.parse("P306783379W-6D"));
+    }
+
+    @Test
+    public void test_parse_CharSequence_intermediateOverflowBeforeLeadingSign() {
+        assertEquals(Days.of(Integer.MIN_VALUE), Days.parse("-P306783379W-5D"));
+    }
+
+    @Test
     public void test_parse_CharSequence_overflow() {
         assertThrows(DateTimeParseException.class, () -> Days.parse("-P-2147483648D"));
         assertThrows(DateTimeParseException.class, () -> Days.parse("P2147483647W"));

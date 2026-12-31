@@ -252,7 +252,7 @@ public final class Seconds
             String minutesStr = matcher.group(4);
             String secondsStr = matcher.group(5);
             if (daysStr != null || hoursStr != null || minutesStr != null || secondsStr != null) {
-                int seconds = 0;
+                long seconds = 0;
                 if (secondsStr != null) {
                     try {
                         seconds = Integer.parseInt(secondsStr);
@@ -263,29 +263,29 @@ public final class Seconds
                 try {
                     if (minutesStr != null) {
                         try {
-                            int minutesAsSecs = Math.multiplyExact(Integer.parseInt(minutesStr), SECONDS_PER_MINUTE);
-                            seconds = Math.addExact(seconds, minutesAsSecs);
+                            long minutesAsSecs = (long) Integer.parseInt(minutesStr) * SECONDS_PER_MINUTE;
+                            seconds += minutesAsSecs;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Seconds, non-numeric minutes", text, 0, ex);
                         }
                     }
                     if (hoursStr != null) {
                         try {
-                            int hoursAsSecs = Math.multiplyExact(Integer.parseInt(hoursStr), SECONDS_PER_HOUR);
-                            seconds = Math.addExact(seconds, hoursAsSecs);
+                            long hoursAsSecs = (long) Integer.parseInt(hoursStr) * SECONDS_PER_HOUR;
+                            seconds += hoursAsSecs;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Seconds, non-numeric hours", text, 0, ex);
                         }
                     }
                     if (daysStr != null) {
                         try {
-                            int daysAsSecs = Math.multiplyExact(Integer.parseInt(daysStr), SECONDS_PER_DAY);
-                            seconds = Math.addExact(seconds, daysAsSecs);
+                            long daysAsSecs = (long) Integer.parseInt(daysStr) * SECONDS_PER_DAY;
+                            seconds += daysAsSecs;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Seconds, non-numeric days", text, 0, ex);
                         }
                     }
-                    return of(Math.multiplyExact(seconds, negate));
+                    return of(Math.toIntExact(seconds * negate));
                 } catch (ArithmeticException ex) {
                     throw new DateTimeParseException("Text cannot be parsed to Seconds, overflow", text, 0, ex);
                 }

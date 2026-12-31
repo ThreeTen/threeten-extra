@@ -225,7 +225,7 @@ public final class Minutes
             String hoursStr = matcher.group(3);
             String minutesStr = matcher.group(4);
             if (daysStr != null || hoursStr != null || minutesStr != null) {
-                int minutes = 0;
+                long minutes = 0;
                 if (minutesStr != null) {
                     try {
                         minutes = Integer.parseInt(minutesStr);
@@ -236,21 +236,21 @@ public final class Minutes
                 try {
                     if (hoursStr != null) {
                         try {
-                            int hoursAsMins = Math.multiplyExact(Integer.parseInt(hoursStr), MINUTES_PER_HOUR);
-                            minutes = Math.addExact(minutes, hoursAsMins);
+                            long hoursAsMins = (long) Integer.parseInt(hoursStr) * MINUTES_PER_HOUR;
+                            minutes += hoursAsMins;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Minutes, non-numeric hours", text, 0, ex);
                         }
                     }
                     if (daysStr != null) {
                         try {
-                            int daysAsMins = Math.multiplyExact(Integer.parseInt(daysStr), MINUTES_PER_DAY);
-                            minutes = Math.addExact(minutes, daysAsMins);
+                            long daysAsMins = (long) Integer.parseInt(daysStr) * MINUTES_PER_DAY;
+                            minutes += daysAsMins;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Minutes, non-numeric days", text, 0, ex);
                         }
                     }
-                    return of(Math.multiplyExact(minutes, negate));
+                    return of(Math.toIntExact(minutes * negate));
                 } catch (ArithmeticException ex) {
                     throw new DateTimeParseException("Text cannot be parsed to Minutes, overflow", text, 0, ex);
                 }

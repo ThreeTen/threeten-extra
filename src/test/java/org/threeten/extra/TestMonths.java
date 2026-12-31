@@ -239,6 +239,7 @@ public class TestMonths {
             {"-3M"},
             {"P3"},
             {"P-3"},
+            {"P"},
             {"PM"},
         };
     }
@@ -247,6 +248,16 @@ public class TestMonths {
     @MethodSource("data_invalid")
     public void test_parse_CharSequence_invalid(String str) {
         assertThrows(DateTimeParseException.class, () -> Months.parse(str));
+    }
+
+    @Test
+    public void test_parse_CharSequence_intermediateOverflow() {
+        assertEquals(Months.of(Integer.MAX_VALUE), Months.parse("P178956971Y-5M"));
+    }
+
+    @Test
+    public void test_parse_CharSequence_intermediateOverflowBeforeLeadingSign() {
+        assertEquals(Months.of(Integer.MIN_VALUE), Months.parse("-P178956971Y-4M"));
     }
 
     @Test

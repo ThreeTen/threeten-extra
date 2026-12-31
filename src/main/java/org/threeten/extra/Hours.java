@@ -199,7 +199,7 @@ public final class Hours
             String daysStr = matcher.group(2);
             String hoursStr = matcher.group(3);
             if (daysStr != null || hoursStr != null) {
-                int hours = 0;
+                long hours = 0;
                 if (hoursStr != null) {
                     try {
                         hours = Integer.parseInt(hoursStr);
@@ -210,13 +210,13 @@ public final class Hours
                 try {
                     if (daysStr != null) {
                         try {
-                            int daysAsHours = Math.multiplyExact(Integer.parseInt(daysStr), HOURS_PER_DAY);
-                            hours = Math.addExact(hours, daysAsHours);
+                            long daysAsHours = (long) Integer.parseInt(daysStr) * HOURS_PER_DAY;
+                            hours += daysAsHours;
                         } catch (NumberFormatException ex) {
                             throw new DateTimeParseException("Text cannot be parsed to Hours, non-numeric days", text, 0, ex);
                         }
                     }
-                    return of(Math.multiplyExact(hours, negate));
+                    return of(Math.toIntExact(hours * negate));
                 } catch (ArithmeticException ex) {
                     throw new DateTimeParseException("Text cannot be parsed to Hours, overflow", text, 0, ex);
                 }
